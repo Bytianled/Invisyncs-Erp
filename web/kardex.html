@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kardex — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2 style="margin-top:0">Kardex</h2>
+        <p style="color:#777; margin-top:-0.5rem">Costeo por Promedio Ponderado — el costo se recalcula automáticamente en cada recepción de mercancía.</p>
+
+        <div class="form-grid" style="max-width:500px">
+          <label class="full">Producto
+            <select id="select-producto"><option value="">-- Selecciona un producto --</option></select>
+          </label>
+        </div>
+
+        <div class="kpi-grid" id="resumen-kardex" style="margin-top:1rem" hidden>
+          <div class="card kpi-card">
+            <span class="label">Stock total (almacén + estante)</span>
+            <span class="valor" id="kardex-stock-total">-</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="label">Costo promedio actual</span>
+            <span class="valor" id="kardex-costo-promedio">-</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="label">Valor total del inventario</span>
+            <span class="valor" id="kardex-valor-total">-</span>
+          </div>
+        </div>
+
+        <p style="color:#999" id="mensaje-elige-producto">Elige un producto para ver su historial valorizado.</p>
+        <p style="color:#999" id="mensaje-sin-movimientos" hidden>Este producto todavía no tiene movimientos.</p>
+
+        <div class="tabla-kardex-wrap" id="tabla-kardex-wrap" hidden>
+          <table class="tabla-kardex">
+            <thead>
+              <tr>
+                <th rowspan="2">Fecha</th>
+                <th rowspan="2">Detalle</th>
+                <th colspan="3">Entrada</th>
+                <th colspan="3">Salida</th>
+                <th colspan="2">Saldo</th>
+              </tr>
+              <tr>
+                <th>Cant.</th><th>Costo unit.</th><th>Costo total</th>
+                <th>Cant.</th><th>Costo unit.</th><th>Costo total</th>
+                <th>Cant.</th><th>Valorizado</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-kardex"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/kardex.js"></script>
+</body>
+</html>

@@ -66,17 +66,25 @@ export async function crearFactura(clienteId, items, usuarioId, impuestoPorcenta
     })
     if (errorDetalle) throw errorDetalle
 
+    // Para el Kardex: el costo de esta salida es el promedio ponderado
+    // VIGENTE del producto (con Promedio Ponderado, el costo no cambia al
+    // vender — solo cambia cuando entra mercancía nueva).
+    const { data: producto, error: errorProducto } = await supabase
+      .from('productos').select('precio_compra').eq('id', item.producto_id).single()
+    if (errorProducto) throw errorProducto
+    const costoUnitario = Number(producto.precio_compra) || 0
+
     // El cliente se lleva el producto del estante del mueble donde está
     // exhibido, no directamente del almacén — así que si el producto tiene
     // un estante principal asignado, descontamos ahí. Solo si NO tiene
     // estante (ej. ventas al por mayor que salen directo de bodega) tocamos el almacén.
     const estante = await obtenerEstantePorProducto(item.producto_id)
     if (estante) {
-      await registrarVentaDesdeEstante(estante, item.cantidad, usuarioId)
+      await registrarVentaDesdeEstante(estante, item.cantidad, usuarioId, costoUnitario)
     } else {
       await registrarMovimiento({
         producto_id: item.producto_id, tipo: 'salida', cantidad: item.cantidad,
-        motivo: 'Venta ' + numero, usuario_id: usuarioId,
+        motivo: 'Venta ' + numero, usuario_id: usuarioId, costo_unitario: costoUnitario,
       })
     }
   }
@@ -96,13 +104,23 @@ export async function anularFactura(id, usuarioId) {
 
   const items = await listarDetalleFactura(id)
   for (const item of items) {
+    // El costo de la devolución es el promedio ponderado vigente AHORA —
+    // si hubo compras entre la venta y la anulación, puede diferir del
+    // costo con el que se descontó originalmente (simplificación
+    // razonable: una anulación no es una compra nueva, así que tampoco
+    // recalcula el promedio, solo se valoriza con el que ya existe).
+    const { data: producto, error: errorProducto } = await supabase
+      .from('productos').select('precio_compra').eq('id', item.producto_id).single()
+    if (errorProducto) throw errorProducto
+    const costoUnitario = Number(producto.precio_compra) || 0
+
     const estante = await obtenerEstantePorProducto(item.producto_id)
     if (estante) {
-      await registrarDevolucionEstante(estante, item.cantidad, usuarioId)
+      await registrarDevolucionEstante(estante, item.cantidad, usuarioId, costoUnitario)
     } else {
       await registrarMovimiento({
         producto_id: item.producto_id, tipo: 'entrada', cantidad: item.cantidad,
-        motivo: 'Anulación de factura ' + factura.numero_factura, usuario_id: usuarioId,
+        motivo: 'Anulación de factura ' + factura.numero_factura, usuario_id: usuarioId, costo_unitario: costoUnitario,
       })
     }
   }

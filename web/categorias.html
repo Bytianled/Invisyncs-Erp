@@ -53,7 +53,7 @@
 
               <table>
                 <thead>
-                  <tr><th>Código</th><th>Nombre</th><th>Precio venta</th><th>Almacén</th><th>Estante</th><th>Total</th><th>Estado</th><th></th></tr>
+                  <tr><th>Código</th><th>Nombre</th><th>Costo prom.</th><th>Precio venta</th><th>Almacén</th><th>Estante</th><th>Total</th><th>Estado</th><th></th></tr>
                 </thead>
                 <tbody id="tabla-productos-categoria"></tbody>
               </table>
@@ -110,7 +110,9 @@
         <label>Categoría
           <select id="editar-categoria"></select>
         </label>
-        <label>Precio compra<input type="number" step="0.01" id="editar-precio-compra" required /></label>
+        <label>Precio compra (costo promedio)
+          <input type="number" step="0.01" id="editar-precio-compra" disabled />
+        </label>
         <label>Precio venta<input type="number" step="0.01" id="editar-precio-venta" required /></label>
         <label>Stock mínimo<input type="number" id="editar-stock-minimo" required /></label>
         <p class="error full" id="error-editar-producto" hidden></p>

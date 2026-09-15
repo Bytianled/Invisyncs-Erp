@@ -6,6 +6,7 @@ const PAGINAS = [
   { href: '/categorias.html', texto: 'Categorías', grupo: 'Inventario' },
   { href: '/recepcion-mercancia.html', texto: 'Recepción de Mercancía', grupo: 'Inventario' },
   { href: '/movimientos.html', texto: 'Movimientos', grupo: 'Inventario' },
+  { href: '/kardex.html', texto: 'Kardex', grupo: 'Inventario' },
   { href: '/estantes.html', texto: 'Estanterías', grupo: 'Estanterías' },
   { href: '/alertas-estante.html', texto: 'Alertas de reposición', grupo: 'Estanterías' },
   { href: '/clientes.html', texto: 'Clientes', grupo: 'Ventas' },

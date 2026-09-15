@@ -108,6 +108,7 @@ function renderTablaProductos(filtro = '') {
       <tr class="${bajo ? 'bajo' : ''}">
         <td>${p.codigo}</td>
         <td>${p.nombre}</td>
+        <td>${formatearMoneda(p.precio_compra)}</td>
         <td>${formatearMoneda(p.precio_venta)}</td>
         <td>${almacen}</td>
         <td>${enEstante === undefined ? '—' : enEstante}</td>
@@ -258,11 +259,13 @@ document.getElementById('form-editar-producto').addEventListener('submit', async
   errorEl.hidden = true
 
   try {
+    // precio_compra NO se manda: con Promedio Ponderado ese costo lo
+    // recalcula Recepción de Mercancía en cada compra, editarlo a mano
+    // aquí rompería el Kardex.
     await actualizarProducto(Number(document.getElementById('editar-id').value), {
       codigo: document.getElementById('editar-codigo').value,
       nombre: document.getElementById('editar-nombre').value,
       categoria_id: Number(document.getElementById('editar-categoria').value) || null,
-      precio_compra: Number(document.getElementById('editar-precio-compra').value),
       precio_venta: Number(document.getElementById('editar-precio-venta').value),
       stock_minimo: Number(document.getElementById('editar-stock-minimo').value),
     })

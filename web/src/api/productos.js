@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase'
+import { registrarMovimiento } from './movimientos'
+import { obtenerEstantePorProducto } from './estantes'
 
 // El "select" de abajo pide los campos del producto Y, de paso, el
 // nombre de su categoría relacionada (es un JOIN, como en SQL, pero
@@ -44,4 +46,40 @@ export async function listarStockBajo() {
 export async function cambiarEstadoProducto(id, activo) {
   const { error } = await supabase.from('productos').update({ activo }).eq('id', id)
   if (error) throw error
+}
+
+// La usa Recepción de Mercancía: registra la entrada de stock Y recalcula
+// el costo promedio ponderado del producto con el costo real de ESTA
+// compra (que puede ser distinto al de compras anteriores).
+//
+// Fórmula: nuevoPromedio = (stockTotal * costoActual + cantidad * costoRecibido) / (stockTotal + cantidad)
+// `stockTotal` es almacén + estante — el promedio es del producto en su
+// conjunto, sin importar en qué mueble termine viviendo el estante.
+export async function recibirStock(productoId, cantidad, costoUnitario, usuarioId, fechaVencimiento) {
+  const { data: producto, error: errorProducto } = await supabase
+    .from('productos')
+    .select('precio_compra, stock_actual')
+    .eq('id', productoId)
+    .single()
+  if (errorProducto) throw errorProducto
+
+  const estante = await obtenerEstantePorProducto(productoId)
+  const stockTotalActual = producto.stock_actual + (estante?.stock_logico_actual ?? 0)
+
+  const costoActual = Number(producto.precio_compra) || 0
+  const nuevoPromedio = Math.round(
+    ((stockTotalActual * costoActual + cantidad * costoUnitario) / (stockTotalActual + cantidad)) * 100
+  ) / 100
+
+  const { error: errorCosto } = await supabase
+    .from('productos')
+    .update({ precio_compra: nuevoPromedio })
+    .eq('id', productoId)
+  if (errorCosto) throw errorCosto
+
+  await registrarMovimiento({
+    producto_id: productoId, tipo: 'entrada', cantidad,
+    motivo: 'Recepción de mercancía', usuario_id: usuarioId,
+    fecha_vencimiento: fechaVencimiento, costo_unitario: costoUnitario,
+  })
 }

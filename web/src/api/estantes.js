@@ -92,7 +92,10 @@ export async function listarHistorialPorMueble(muebleId) {
 // Registra un movimiento sobre el stock lógico de un estante.
 // 'reposicion' y 'devolucion' SUMAN (llega del almacén / vuelve por una
 // anulación) — 'venta' RESTA (se lo lleva un cliente).
-async function registrarMovimientoEstante(estante, tipo, cantidad, usuarioId) {
+// `costoUnitario` solo importa para 'venta'/'devolucion' — el Kardex las
+// usa para valorizar el movimiento; una 'reposicion' es un traspaso
+// interno (no cambia cuánto posee el negocio) y no lleva costo.
+async function registrarMovimientoEstante(estante, tipo, cantidad, usuarioId, costoUnitario) {
   const delta = tipo === 'venta' ? -cantidad : cantidad
   const nuevoStock = estante.stock_logico_actual + delta
 
@@ -110,7 +113,7 @@ async function registrarMovimientoEstante(estante, tipo, cantidad, usuarioId) {
 
   const { error: errorBitacora } = await supabase
     .from('movimientos_estante')
-    .insert({ estante_id: estante.id, tipo, cantidad, usuario_id: usuarioId })
+    .insert({ estante_id: estante.id, tipo, cantidad, usuario_id: usuarioId, costo_unitario: costoUnitario ?? null })
   if (errorBitacora) throw errorBitacora
 }
 
@@ -139,14 +142,14 @@ export async function registrarReposicionEstante(estante, cantidad, usuarioId) {
 
 // La usa Facturas: descuenta `cantidad` del estante donde vive el producto
 // (no del almacén — el cliente se lo lleva del mueble, no de la bodega).
-export async function registrarVentaDesdeEstante(estante, cantidad, usuarioId) {
-  await registrarMovimientoEstante(estante, 'venta', cantidad, usuarioId)
+export async function registrarVentaDesdeEstante(estante, cantidad, usuarioId, costoUnitario) {
+  await registrarMovimientoEstante(estante, 'venta', cantidad, usuarioId, costoUnitario)
 }
 
 // La usa Facturas al anular una venta: repone `cantidad` de vuelta al
 // estante SIN tocar el almacén (a diferencia de una reposición real, esto
 // no es mercancía nueva saliendo de bodega — es la misma que ya había
 // salido y el cliente devolvió).
-export async function registrarDevolucionEstante(estante, cantidad, usuarioId) {
-  await registrarMovimientoEstante(estante, 'devolucion', cantidad, usuarioId)
+export async function registrarDevolucionEstante(estante, cantidad, usuarioId, costoUnitario) {
+  await registrarMovimientoEstante(estante, 'devolucion', cantidad, usuarioId, costoUnitario)
 }

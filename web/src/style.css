@@ -184,6 +184,17 @@ button.secundario { background: none; color: #2b4c7e; }
 
 .productos-panel { flex: 1; min-width: 0; }
 
+/* ---- Kardex ---- */
+.tabla-kardex-wrap { overflow-x: auto; }
+.tabla-kardex { white-space: nowrap; }
+.tabla-kardex th, .tabla-kardex td { text-align: right; }
+.tabla-kardex th:nth-child(1), .tabla-kardex th:nth-child(2),
+.tabla-kardex td:nth-child(1), .tabla-kardex td:nth-child(2) { text-align: left; }
+.tabla-kardex thead tr:first-child th { text-align: center; background: #f6f4ee; }
+.tabla-kardex th:nth-child(3), .tabla-kardex td:nth-child(3),
+.tabla-kardex th:nth-child(6), .tabla-kardex td:nth-child(6),
+.tabla-kardex th:nth-child(9), .tabla-kardex td:nth-child(9) { border-left: 2px solid #ccc; }
+
 /* ---- Impresión (factura / orden) ---- */
 @media print {
   .no-print { display: none !important; }

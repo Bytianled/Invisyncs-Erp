@@ -10,10 +10,14 @@ export async function listarMovimientos() {
   return data
 }
 
-export async function registrarMovimiento({ producto_id, tipo, cantidad, motivo, usuario_id, fecha_vencimiento }) {
+export async function registrarMovimiento({ producto_id, tipo, cantidad, motivo, usuario_id, fecha_vencimiento, costo_unitario }) {
   const { error: errorInsert } = await supabase
     .from('movimientos_inventario')
-    .insert({ producto_id, tipo, cantidad, motivo, usuario_id, fecha_vencimiento: fecha_vencimiento || null })
+    .insert({
+      producto_id, tipo, cantidad, motivo, usuario_id,
+      fecha_vencimiento: fecha_vencimiento || null,
+      costo_unitario: costo_unitario ?? null,
+    })
   if (errorInsert) throw errorInsert
 
   // entrada suma, salida resta, ajuste ya viene con el signo correcto

@@ -1,8 +1,7 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
-import { buscarProductoPorCodigo, crearProducto } from './api/productos'
+import { buscarProductoPorCodigo, crearProducto, recibirStock } from './api/productos'
 import { listarCategorias, crearCategoria } from './api/categorias'
-import { registrarMovimiento } from './api/movimientos'
 
 const usuario = await requireSession()
 
@@ -37,10 +36,12 @@ selectCategoriaEl.addEventListener('change', () => {
 })
 
 // Pantalla pensada para ir rápido con el lector de código de barras: si el
-// producto ya existe, solo pide cantidad + vencimiento. Si el código es
-// nuevo, pide los datos mínimos para darlo de alta ahí mismo (Categorías
-// sigue siendo el lugar para editar precio/categoría de algo ya existente).
-let recepcion = [] // { producto_id, codigo, nombre, cantidad, fecha_vencimiento }
+// producto ya existe, solo pide cantidad + costo + vencimiento. Si el
+// código es nuevo, pide los datos mínimos para darlo de alta ahí mismo
+// (Categorías sigue siendo el lugar para editar precio/categoría de algo
+// ya existente). El costo unitario de cada línea alimenta el Kardex: al
+// confirmar, recalcula el costo promedio ponderado del producto.
+let recepcion = [] // { producto_id, codigo, nombre, cantidad, costo_unitario, fecha_vencimiento }
 
 const tablaEl = document.getElementById('tabla-recepcion')
 const mensajeVacioEl = document.getElementById('mensaje-vacio')
@@ -54,6 +55,7 @@ function renderTabla() {
       <td>${linea.codigo}</td>
       <td>${linea.nombre}</td>
       <td><input type="number" class="cantidad-linea" data-indice="${indice}" min="1" value="${linea.cantidad}" style="width: 80px"></td>
+      <td><input type="number" class="costo-linea" data-indice="${indice}" min="0" step="0.01" value="${linea.costo_unitario}" style="width: 90px"></td>
       <td><input type="date" class="vencimiento-linea" data-indice="${indice}" value="${linea.fecha_vencimiento}"></td>
       <td><button type="button" class="secundario btn-quitar-linea" data-indice="${indice}">✕</button></td>
     </tr>
@@ -65,7 +67,10 @@ function agregarARecepcion(producto) {
   if (existente) {
     existente.cantidad += 1
   } else {
-    recepcion.push({ producto_id: producto.id, codigo: producto.codigo, nombre: producto.nombre, cantidad: 1, fecha_vencimiento: '' })
+    recepcion.push({
+      producto_id: producto.id, codigo: producto.codigo, nombre: producto.nombre,
+      cantidad: 1, costo_unitario: Number(producto.precio_compra) || 0, fecha_vencimiento: '',
+    })
   }
   renderTabla()
 }
@@ -154,6 +159,9 @@ tablaEl.addEventListener('input', (evento) => {
   if (evento.target.classList.contains('cantidad-linea')) {
     recepcion[indice].cantidad = Math.max(Number(evento.target.value) || 1, 1)
   }
+  if (evento.target.classList.contains('costo-linea')) {
+    recepcion[indice].costo_unitario = Math.max(Number(evento.target.value) || 0, 0)
+  }
   if (evento.target.classList.contains('vencimiento-linea')) {
     recepcion[indice].fecha_vencimiento = evento.target.value
   }
@@ -179,18 +187,11 @@ document.getElementById('btn-confirmar-recepcion').addEventListener('click', asy
   }
 
   try {
-    // Secuencial (no Promise.all): cada movimiento lee y actualiza el
-    // stock del producto, así que si dos líneas fueran el mismo producto
-    // en paralelo se pisarían el resultado.
+    // Secuencial (no Promise.all): cada línea lee y actualiza el stock Y
+    // el costo promedio del producto, así que si dos líneas fueran el
+    // mismo producto en paralelo se pisarían el resultado.
     for (const linea of recepcion) {
-      await registrarMovimiento({
-        producto_id: linea.producto_id,
-        tipo: 'entrada',
-        cantidad: linea.cantidad,
-        motivo: 'Recepción de mercancía',
-        usuario_id: usuario.id,
-        fecha_vencimiento: linea.fecha_vencimiento || undefined,
-      })
+      await recibirStock(linea.producto_id, linea.cantidad, linea.costo_unitario, usuario.id, linea.fecha_vencimiento || undefined)
     }
     exitoEl.textContent = `Recepción confirmada: ${recepcion.length} producto${recepcion.length === 1 ? '' : 's'} sumado${recepcion.length === 1 ? '' : 's'} al almacén.`
     exitoEl.hidden = false
