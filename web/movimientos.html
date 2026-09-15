@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movimientos — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Movimientos de inventario</h2>
+
+        <h3>Registrar movimiento</h3>
+        <form id="form-movimiento" class="form-grid">
+          <label>Producto
+            <select id="producto" required></select>
+          </label>
+          <label>Tipo
+            <select id="tipo">
+              <option value="entrada">Entrada</option>
+              <option value="salida">Salida</option>
+              <option value="ajuste">Ajuste</option>
+            </select>
+          </label>
+          <label id="campo-sentido" hidden>Sentido del ajuste
+            <select id="sentido">
+              <option value="aumentar">Aumentar stock</option>
+              <option value="disminuir">Disminuir stock</option>
+            </select>
+          </label>
+          <label>Cantidad
+            <input type="number" id="cantidad" min="1" required />
+          </label>
+          <label class="full">Motivo
+            <input type="text" id="motivo" placeholder="Ej. Conteo físico, merma, devolución..." />
+          </label>
+          <p class="error full" id="error" hidden></p>
+          <div class="full"><button type="submit">Registrar movimiento</button></div>
+        </form>
+
+        <h3>Historial reciente</h3>
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th></tr>
+          </thead>
+          <tbody id="tabla-historial"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/movimientos.js"></script>
+</body>
+</html>

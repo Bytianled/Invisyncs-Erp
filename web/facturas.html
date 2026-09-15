@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facturas — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <h2>Facturas</h2>
+          <a href="/nueva-factura.html"><button type="button">+ Nueva factura</button></a>
+        </div>
+
+        <table>
+          <thead><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tabla-facturas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/facturas.js"></script>
+</body>
+</html>

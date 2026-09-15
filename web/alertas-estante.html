@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reposición de estantes — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Lista de reposición para el almacén</h2>
+        <p id="mensaje-sin-alertas" hidden>Ningún estante necesita reposición por ahora.</p>
+        <table id="tabla-alertas">
+          <thead><tr><th>Estante</th><th>Ubicación</th><th>Producto</th><th>Stock en estante</th><th>Mínimo</th><th>Sugerido a reponer</th></tr></thead>
+          <tbody id="cuerpo-alertas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/alertas-estante.js"></script>
+</body>
+</html>

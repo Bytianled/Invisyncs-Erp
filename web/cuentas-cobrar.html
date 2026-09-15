@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuentas por cobrar — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Cuentas por cobrar</h2>
+        <table>
+          <thead><tr><th>Factura</th><th>Cliente</th><th>Monto</th><th>Saldo pendiente</th><th>Vencimiento</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tabla-cuentas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/cuentas-cobrar.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nueva factura — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Nueva factura</h2>
+
+        <form id="form-factura">
+          <div class="form-grid" style="margin-bottom: 1rem">
+            <label>Cliente
+              <select id="cliente" required><option value="">-- Selecciona --</option></select>
+            </label>
+            <label>Impuesto (%)
+              <input type="number" id="impuesto" value="0" step="0.01" />
+            </label>
+          </div>
+
+          <table>
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody id="items"></tbody>
+          </table>
+          <button type="button" id="btn-agregar-linea">+ Agregar producto</button>
+
+          <p style="text-align:right; margin-top: 1rem">
+            Subtotal: <span id="total-subtotal">0.00</span><br>
+            <strong>Total: <span id="total-general">0.00</span></strong>
+          </p>
+
+          <p class="error" id="error" hidden></p>
+          <button type="submit">Guardar factura</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/nueva-factura.js"></script>
+</body>
+</html>

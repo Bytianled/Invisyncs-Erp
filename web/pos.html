@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Punto de venta — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Punto de venta</h2>
+
+        <div class="card" style="margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:center">
+          <div>Cliente: <strong id="cliente-nombre">-</strong></div>
+          <button type="button" class="secundario" id="btn-cambiar-cliente">Cambiar cliente</button>
+        </div>
+
+        <form id="form-scan" class="form-grid" style="max-width: 420px; margin-bottom: 1.5rem">
+          <label class="full">Escanear o escribir código de producto
+            <input type="text" id="codigo-scan" autocomplete="off" autofocus />
+          </label>
+          <p class="error full" id="error-scan" hidden></p>
+        </form>
+
+        <table>
+          <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead>
+          <tbody id="carrito"></tbody>
+        </table>
+
+        <div class="form-grid" style="max-width: 420px; margin-top: 1.5rem">
+          <label>Impuesto (%)<input type="number" id="impuesto" value="18" step="0.01" /></label>
+        </div>
+
+        <p style="text-align: right; margin: 1rem 0">
+          Subtotal: <span id="total-subtotal">0.00</span><br>
+          <strong>Total: <span id="total-general">0.00</span></strong>
+        </p>
+
+        <button type="button" id="btn-generar-pago">Generar pago</button>
+        <p class="error" id="error-generar-pago" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-cliente" hidden>
+    <div class="modal-box" style="width: 420px">
+      <button class="cerrar" id="btn-cerrar-modal-cliente">✕</button>
+      <h3>Cambiar cliente</h3>
+
+      <label>Buscar por nombre o documento
+        <input type="text" id="buscar-cliente" autocomplete="off" />
+      </label>
+      <ul id="resultados-cliente" style="list-style:none; padding:0; margin: 0.5rem 0"></ul>
+
+      <p style="border-top: 1px solid #ddd; padding-top: 1rem; margin-top: 1rem; color:#555">O crea uno nuevo:</p>
+      <form id="form-cliente-nuevo" class="form-grid">
+        <label>Nombre<input type="text" id="nuevo-nombre" required /></label>
+        <label>Tipo de documento
+          <select id="nuevo-tipo-doc">
+            <option value="1">DNI</option>
+            <option value="6">RUC</option>
+          </select>
+        </label>
+        <label>Número<input type="text" id="nuevo-documento" required /></label>
+        <p class="error full" id="error-cliente-nuevo" hidden></p>
+        <div class="full"><button type="submit">Crear y usar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-checkout" hidden>
+    <div class="modal-box" style="width: 460px">
+      <button class="cerrar" id="btn-cerrar-checkout">✕</button>
+      <h3>Generar pago</h3>
+      <p style="text-align:center; font-size: 1.4rem; font-weight: bold">Total a cobrar: S/ <span id="checkout-total">0.00</span></p>
+
+      <label style="display:flex; flex-direction: row; align-items: center; gap: 0.5rem">
+        <input type="checkbox" id="pide-factura" style="width: auto" />
+        ¿Con factura? (requiere cliente con RUC)
+      </label>
+
+      <h4>Métodos de pago</h4>
+      <div id="lista-pagos"></div>
+      <button type="button" class="secundario" id="btn-agregar-pago">+ Agregar otro método</button>
+
+      <p style="text-align: right; margin-top: 0.5rem">
+        Total pagado: <span id="pago-total-pagado">0.00</span><br>
+        <strong id="pago-diferencia"></strong>
+      </p>
+
+      <p class="error" id="error-cobro" hidden></p>
+      <div style="margin-top: 1rem">
+        <button type="button" id="btn-confirmar-venta">Confirmar venta</button>
+        <button type="button" class="secundario" id="btn-cancelar-checkout">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla completa del QR: tapa TODO (incluyendo el modal de checkout
+       detrás) para que el cliente, al escanear, solo vea el código. -->
+  <div class="overlay" id="pantalla-qr" hidden style="z-index:20; background:#fff">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:1rem; text-align:center">
+      <img src="/yape-qr.png" alt="Coloca tu QR de cobro en web/public/yape-qr.png" style="width: min(70vw, 380px); height: min(70vw, 380px); object-fit: contain" />
+      <p id="qr-completa-monto" style="font-size: 1.6rem; font-weight: bold"></p>
+      <p style="color:#555">Escanea con Yape o Plin</p>
+      <button type="button" id="btn-qr-completa-volver">← Volver</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/pos.js"></script>
+</body>
+</html>

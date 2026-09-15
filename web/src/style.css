@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: sans-serif; background: #f6f4ee; color: #1c2130; }
+a { color: #2b4c7e; }
+
+/* ---- Login ---- */
+.login-body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-box { background: #fff; padding: 2rem; border-radius: 10px; width: 320px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+.login-box h1 { text-align: center; font-size: 1.3rem; }
+
+/* ---- Layout general (sidebar + contenido) ---- */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 200px; background: #14171d; color: #d1d1d1; padding: 1rem 0; flex-shrink: 0; }
+.sidebar .brand { font-weight: bold; padding: 0 1rem 1rem; border-bottom: 1px solid #2e323c; margin-bottom: 0.5rem; color: #fff; }
+.sidebar nav { display: flex; flex-direction: column; }
+.sidebar nav a { color: #d1d1d1; text-decoration: none; padding: 0.5rem 1rem; }
+.sidebar nav a:hover, .sidebar nav a.activo { background: #2b4c7e; color: #fff; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.5rem; border-bottom: 1px solid #ddd; background: #fff; }
+.content { padding: 1.5rem; }
+
+/* ---- Formularios ---- */
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; max-width: 640px; }
+.form-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: #555; }
+.form-grid input, .form-grid select { padding: 0.45rem; font-size: 0.95rem; }
+.form-grid .full { grid-column: 1 / -1; }
+
+/* ---- Tablas ---- */
+table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; }
+tr.bajo { background: #fef3c7; }
+
+/* ---- Botones y mensajes ---- */
+button { cursor: pointer; padding: 0.5rem 1rem; border: 1px solid #2b4c7e; background: #2b4c7e; color: #fff; border-radius: 4px; }
+button.secundario { background: none; color: #2b4c7e; }
+.error { color: #a00; font-size: 0.9rem; }
+
+/* ---- Checkout / tarjetas de método de pago ---- */
+.linea-pago { border: 1px solid #ddd; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; background: #fafafa; }
+.metodo-tiles { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.metodo-tile {
+  flex: 1; padding: 0.75rem 0.5rem; border: 2px solid #ddd; border-radius: 8px;
+  text-align: center; cursor: pointer; background: #fff; font-size: 0.85rem; user-select: none;
+}
+.metodo-tile .icono { display: block; font-size: 1.4rem; margin-bottom: 0.2rem; }
+.metodo-tile:hover { border-color: #aaa; }
+.metodo-tile.seleccionado { border-color: #2b4c7e; background: #e6f1fb; font-weight: bold; }
+.linea-pago .monto-pago { max-width: 200px; }
+.linea-pago .monto-pago label { font-size: 0.8rem; color: #555; margin-bottom: 0.25rem; display: block; }
+
+/* ---- Modal ---- */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.overlay[hidden] { display: none; }
+.modal-box { background: #fff; padding: 1.75rem; border-radius: 8px; max-width: 90vw; position: relative; }
+.modal-box .cerrar { position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: #555; font-size: 1.1rem; }
+
+/* ---- Dashboard ---- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.kpi-card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem; }
+.kpi-card.alerta { border-color: #d97706; background: #fffbeb; }
+.kpi-card .label { display: block; font-size: 0.8rem; color: #777; margin-bottom: 0.3rem; }
+.kpi-card .valor { display: block; font-size: 1.4rem; font-weight: bold; }
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.dashboard-grid .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 1rem; }
+
+/* ---- Impresión (factura / orden) ---- */
+@media print {
+  .no-print { display: none !important; }
+  .content { padding: 0; }
+}

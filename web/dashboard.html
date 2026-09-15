@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Dashboard</h2>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="label">Ventas del mes</span>
+            <span class="valor" id="kpi-ventas">-</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="label">Cuentas por cobrar</span>
+            <span class="valor" id="kpi-cobrar">-</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="label">Cuentas por pagar</span>
+            <span class="valor" id="kpi-pagar">-</span>
+          </div>
+          <div class="card kpi-card" id="kpi-stock-card">
+            <span class="label">Productos con stock bajo</span>
+            <span class="valor" id="kpi-stock-bajo">-</span>
+          </div>
+          <div class="card kpi-card" id="kpi-estante-card">
+            <span class="label">Estantes con alerta de reposición</span>
+            <span class="valor" id="kpi-estante-bajo">-</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem">
+              <h3 style="margin:0">Tendencia de ventas</h3>
+              <div class="metodo-tiles" style="gap:0.35rem" data-grafico="ventas">
+                <div class="metodo-tile" data-periodo="dia" style="padding:0.4rem 0.6rem">Día</div>
+                <div class="metodo-tile" data-periodo="semana" style="padding:0.4rem 0.6rem">Semana</div>
+                <div class="metodo-tile seleccionado" data-periodo="mes" style="padding:0.4rem 0.6rem">Mes</div>
+              </div>
+            </div>
+            <canvas id="grafico-ventas"></canvas>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem">
+              <h3 style="margin:0">Top 5 productos más vendidos</h3>
+              <div class="metodo-tiles" style="gap:0.35rem" data-grafico="top">
+                <div class="metodo-tile" data-periodo="dia" style="padding:0.4rem 0.6rem">Día</div>
+                <div class="metodo-tile" data-periodo="semana" style="padding:0.4rem 0.6rem">Semana</div>
+                <div class="metodo-tile seleccionado" data-periodo="mes" style="padding:0.4rem 0.6rem">Mes</div>
+              </div>
+            </div>
+            <canvas id="grafico-top"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Alertas de inventario (stock bajo)</h3>
+          <p id="mensaje-sin-alertas" hidden>No hay productos con stock bajo actualmente.</p>
+          <table id="tabla-stock-bajo">
+            <thead><tr><th>Código</th><th>Producto</th><th>Stock actual</th><th>Stock mínimo</th></tr></thead>
+            <tbody id="cuerpo-stock-bajo"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <h3>Alertas de reposición de estantes</h3>
+            <a href="/alertas-estante.html">Ver lista completa para reponer →</a>
+          </div>
+          <p id="mensaje-sin-alertas-estante" hidden>Ningún estante necesita reposición por ahora.</p>
+          <table id="tabla-alertas-estante">
+            <thead><tr><th>Estante</th><th>Producto</th><th>Stock en estante</th><th>Mínimo</th></tr></thead>
+            <tbody id="cuerpo-alertas-estante"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script type="module" src="/src/dashboard.js"></script>
+</body>
+</html>

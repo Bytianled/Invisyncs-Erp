@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nueva orden de compra — ERP / DSS</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">ERP / DSS</div>
+      <nav></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span id="usuario-email"></span>
+        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+      </header>
+      <div class="content">
+        <h2>Nueva orden de compra</h2>
+
+        <form id="form-orden">
+          <label style="max-width: 320px; display:block; margin-bottom: 1rem">Proveedor
+            <select id="proveedor" required><option value="">-- Selecciona --</option></select>
+          </label>
+
+          <table>
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody id="items"></tbody>
+          </table>
+          <button type="button" id="btn-agregar-linea">+ Agregar producto</button>
+
+          <p class="error" id="error" hidden></p>
+          <button type="submit">Guardar orden</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/nueva-orden.js"></script>
+</body>
+</html>
