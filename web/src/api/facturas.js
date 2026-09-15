@@ -1,8 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { registrarMovimiento } from './movimientos'
-import { crearCuentaPorCobrar } from './cuentasPorCobrar'
-import { obtenerAsignacionPorProducto } from './estanteProductos'
-import { registrarVentaDesdeEstante } from './movimientosEstante'
+import { obtenerEstantePorProducto, registrarVentaDesdeEstante } from './estantes'
 
 export async function listarFacturas() {
   const { data, error } = await supabase
@@ -39,6 +37,11 @@ async function siguienteNumeroFactura() {
 }
 
 // items: [{ producto_id, cantidad, precio_unitario }, ...]
+//
+// Negocio: minimarket de caja única, pago inmediato (efectivo o Yape
+// validado en el modal de cobro antes de emitir el comprobante). No se
+// otorga crédito a clientes, así que la factura nace directamente PAGADA
+// — nunca "pendiente". Solo una anulación posterior (devolución) la cambia.
 export async function crearFactura(clienteId, items, usuarioId, impuestoPorcentaje = 0) {
   const subtotal = items.reduce((suma, i) => suma + i.cantidad * i.precio_unitario, 0)
   const impuesto = Math.round(subtotal * (impuestoPorcentaje / 100) * 100) / 100
@@ -49,7 +52,7 @@ export async function crearFactura(clienteId, items, usuarioId, impuestoPorcenta
     .from('facturas')
     .insert({
       numero_factura: numero, cliente_id: clienteId, usuario_id: usuarioId,
-      subtotal, impuesto, total, estado: 'pendiente',
+      subtotal, impuesto, total, estado: 'pagada',
     })
     .select()
     .single()
@@ -63,13 +66,13 @@ export async function crearFactura(clienteId, items, usuarioId, impuestoPorcenta
     })
     if (errorDetalle) throw errorDetalle
 
-    // El cliente se lleva el producto del estante donde está exhibido, no
-    // directamente del almacén — así que si el producto tiene un estante
-    // principal asignado, descontamos ahí. Solo si NO tiene estante (ej.
-    // ventas al por mayor que salen directo de bodega) tocamos el almacén.
-    const asignacion = await obtenerAsignacionPorProducto(item.producto_id)
-    if (asignacion) {
-      await registrarVentaDesdeEstante(asignacion, item.cantidad, usuarioId)
+    // El cliente se lleva el producto del estante del mueble donde está
+    // exhibido, no directamente del almacén — así que si el producto tiene
+    // un estante principal asignado, descontamos ahí. Solo si NO tiene
+    // estante (ej. ventas al por mayor que salen directo de bodega) tocamos el almacén.
+    const estante = await obtenerEstantePorProducto(item.producto_id)
+    if (estante) {
+      await registrarVentaDesdeEstante(estante, item.cantidad, usuarioId)
     } else {
       await registrarMovimiento({
         producto_id: item.producto_id, tipo: 'salida', cantidad: item.cantidad,
@@ -78,9 +81,7 @@ export async function crearFactura(clienteId, items, usuarioId, impuestoPorcenta
     }
   }
 
-  const cuentaPorCobrarId = await crearCuentaPorCobrar(factura.id, total)
-
-  return { id: factura.id, cuentaPorCobrarId }
+  return { id: factura.id }
 }
 
 export async function anularFactura(id) {

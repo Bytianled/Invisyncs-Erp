@@ -1,6 +1,8 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { listarFacturas, anularFactura } from './api/facturas'
+import { badgeEstadoFactura } from './badges'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -17,8 +19,8 @@ async function cargar() {
       <td>${f.numero_factura}</td>
       <td>${f.cliente?.nombre ?? '-'}</td>
       <td>${new Date(f.fecha).toLocaleDateString()}</td>
-      <td>${f.total}</td>
-      <td>${f.estado}</td>
+      <td>${formatearMoneda(f.total)}</td>
+      <td>${badgeEstadoFactura(f.estado)}</td>
       <td>
         <a href="/factura-ver.html?id=${f.id}">Ver</a>
         ${f.estado !== 'anulada' ? `<button type="button" data-accion="anular" data-id="${f.id}">Anular</button>` : ''}

@@ -1,8 +1,8 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
-import { obtenerCuentaPorCobrar } from './api/cuentasPorCobrar'
 import { obtenerCuentaPorPagar } from './api/cuentasPorPagar'
-import { registrarCobro, registrarPago } from './api/pagos'
+import { registrarPago } from './api/pagos'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -10,16 +10,17 @@ document.getElementById('usuario-email').textContent = usuario.email
 renderSidebar()
 wireLogout(signOut)
 
-const params = new URLSearchParams(window.location.search)
-const tipo = params.get('tipo') === 'pago' ? 'pago' : 'cobro' // 'cobro' es el valor por defecto
-const id = Number(params.get('id'))
+// Esta página solo registra pagos a proveedores (cuentas por pagar) — el
+// minimarket no da crédito a clientes, así que nunca hay un "cobro" que
+// registrar aquí (una venta ya nace pagada, ver crearFactura).
+const id = Number(new URLSearchParams(window.location.search).get('id'))
 const contenidoEl = document.getElementById('contenido')
 
-const cuenta = tipo === 'cobro' ? await obtenerCuentaPorCobrar(id) : await obtenerCuentaPorPagar(id)
+const cuenta = await obtenerCuentaPorPagar(id)
 
 contenidoEl.innerHTML = `
-  <h2>Registrar ${tipo === 'cobro' ? 'cobro' : 'pago'}</h2>
-  <p>Saldo pendiente: <strong>${cuenta.saldo_pendiente}</strong></p>
+  <h2>Registrar pago</h2>
+  <p>Saldo pendiente: <strong>${formatearMoneda(cuenta.saldo_pendiente)}</strong></p>
 
   <form id="form-pago" class="form-grid" style="max-width: 400px">
     <label>Monto
@@ -53,13 +54,8 @@ document.getElementById('form-pago').addEventListener('submit', async (evento) =
   }
 
   try {
-    if (tipo === 'cobro') {
-      await registrarCobro(id, monto, metodo, usuario.id)
-      window.location.href = '/cuentas-cobrar.html'
-    } else {
-      await registrarPago(id, monto, metodo, usuario.id)
-      window.location.href = '/cuentas-pagar.html'
-    }
+    await registrarPago(id, monto, metodo, usuario.id)
+    window.location.href = '/cuentas-pagar.html'
   } catch (e) {
     errorEl.textContent = e.message
     errorEl.hidden = false

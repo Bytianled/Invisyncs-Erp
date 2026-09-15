@@ -1,6 +1,7 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { obtenerOrden, listarDetalleOrden, recibirOrden } from './api/ordenesCompra'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -26,14 +27,14 @@ async function render() {
           <tr>
             <td>${d.producto.codigo} - ${d.producto.nombre}</td>
             <td>${d.cantidad}</td>
-            <td>${d.precio_unitario}</td>
-            <td>${d.subtotal}</td>
+            <td>${formatearMoneda(d.precio_unitario)}</td>
+            <td>${formatearMoneda(d.subtotal)}</td>
           </tr>
         `).join('')}
       </tbody>
     </table>
 
-    <p style="text-align:right; margin-top:1rem"><strong>Total: ${orden.total}</strong></p>
+    <p style="text-align:right; margin-top:1rem"><strong>Total: ${formatearMoneda(orden.total)}</strong></p>
 
     <p class="error no-print" id="error" hidden></p>
 

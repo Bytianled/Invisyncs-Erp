@@ -1,13 +1,14 @@
 import { supabase } from '../lib/supabase'
-import { aplicarPagoCobro } from './cuentasPorCobrar'
 import { aplicarPago as aplicarPagoPagar } from './cuentasPorPagar'
 
-export async function registrarCobro(cuentaId, monto, metodoPago, usuarioId) {
+// La factura ya nace 'pagada' (ver crearFactura) porque el cobro se validó
+// en el modal antes de emitirla — este registro es solo el detalle de qué
+// método(s) de pago se usaron, no hay ningún saldo pendiente que actualizar.
+export async function registrarCobro(facturaId, monto, metodoPago, usuarioId) {
   const { error } = await supabase.from('pagos').insert({
-    tipo: 'cobro', cuenta_id: cuentaId, monto, metodo_pago: metodoPago, usuario_id: usuarioId,
+    tipo: 'cobro', factura_id: facturaId, monto, metodo_pago: metodoPago, usuario_id: usuarioId,
   })
   if (error) throw error
-  await aplicarPagoCobro(cuentaId, monto)
 }
 
 export async function registrarPago(cuentaId, monto, metodoPago, usuarioId) {

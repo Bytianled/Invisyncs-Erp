@@ -1,3 +1,5 @@
+import { formatearMoneda } from './moneda'
+
 // Maneja las filas de "producto / cantidad / precio" que se agregan y
 // quitan dinámicamente en los formularios de nueva factura y nueva orden.
 export function configurarLineasDinamicas({ productos, precioCampo, tbodyId = 'items' }) {
@@ -12,7 +14,7 @@ export function configurarLineasDinamicas({ productos, precioCampo, tbodyId = 'i
       const cantidad = Number(fila.querySelector('.cantidad').value) || 0
       const precio = Number(fila.querySelector('.precio').value) || 0
       const lineaSubtotal = cantidad * precio
-      fila.querySelector('.subtotal').textContent = lineaSubtotal.toFixed(2)
+      fila.querySelector('.subtotal').textContent = formatearMoneda(lineaSubtotal)
       subtotal += lineaSubtotal
     })
 
@@ -24,8 +26,8 @@ export function configurarLineasDinamicas({ productos, precioCampo, tbodyId = 'i
     const impuestoPct = impuestoInput ? Number(impuestoInput.value) || 0 : 0
     const total = subtotal + subtotal * (impuestoPct / 100)
 
-    subtotalEl.textContent = subtotal.toFixed(2)
-    totalEl.textContent = total.toFixed(2)
+    subtotalEl.textContent = formatearMoneda(subtotal)
+    totalEl.textContent = formatearMoneda(total)
   }
 
   function agregarLinea() {
@@ -34,7 +36,7 @@ export function configurarLineasDinamicas({ productos, precioCampo, tbodyId = 'i
       <td><select class="producto" required><option value="">-- Selecciona --</option>${opciones}</select></td>
       <td><input type="number" class="cantidad" min="1" value="1" /></td>
       <td><input type="number" class="precio" step="0.01" min="0" /></td>
-      <td class="subtotal">0.00</td>
+      <td class="subtotal">${formatearMoneda(0)}</td>
       <td><button type="button" class="secundario btn-quitar">✕</button></td>
     `
     tbody.appendChild(fila)

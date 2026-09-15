@@ -13,11 +13,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 // (si no las listamos aquí, solo empaquetaría index.html).
 const paginas = [
   'index', 'dashboard', 'pos', 'productos', 'categorias', 'movimientos',
-  'estantes', 'estante-ver', 'alertas-estante',
+  'estantes', 'alertas-estante',
   'clientes', 'proveedores',
   'facturas', 'nueva-factura', 'factura-ver',
   'ordenes', 'nueva-orden', 'orden-ver',
-  'cuentas-cobrar', 'cuentas-pagar', 'registrar-pago',
+  'cuentas-pagar', 'registrar-pago',
 ]
 
 export default defineConfig({

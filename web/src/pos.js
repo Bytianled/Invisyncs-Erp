@@ -4,6 +4,7 @@ import { buscarProductoPorCodigo } from './api/productos'
 import { obtenerClienteGenerico, buscarClientes, crearCliente } from './api/clientes'
 import { crearFactura } from './api/facturas'
 import { registrarCobro } from './api/pagos'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -44,8 +45,8 @@ function renderCarrito() {
     <tr>
       <td>${linea.codigo} - ${linea.nombre}</td>
       <td><input type="number" class="cantidad-linea" data-indice="${indice}" min="1" value="${linea.cantidad}" style="width: 70px"></td>
-      <td>${linea.precio_unitario.toFixed(2)}</td>
-      <td>${(linea.cantidad * linea.precio_unitario).toFixed(2)}</td>
+      <td>${formatearMoneda(linea.precio_unitario)}</td>
+      <td>${formatearMoneda(linea.cantidad * linea.precio_unitario)}</td>
       <td><button type="button" class="secundario btn-quitar-linea" data-indice="${indice}">✕</button></td>
     </tr>
   `).join('')
@@ -60,7 +61,7 @@ document.getElementById('carrito').addEventListener('input', (evento) => {
   // Actualizamos solo el subtotal de esa fila, sin redibujar toda la
   // tabla (así el usuario no pierde el foco mientras escribe).
   const fila = evento.target.closest('tr')
-  fila.children[3].textContent = (carrito[indice].cantidad * carrito[indice].precio_unitario).toFixed(2)
+  fila.children[3].textContent = formatearMoneda(carrito[indice].cantidad * carrito[indice].precio_unitario)
 })
 
 document.getElementById('carrito').addEventListener('click', (evento) => {
@@ -79,8 +80,8 @@ function calcularTotales() {
 
 function recalcularTotales() {
   const { subtotal, total } = calcularTotales()
-  document.getElementById('total-subtotal').textContent = subtotal.toFixed(2)
-  document.getElementById('total-general').textContent = total.toFixed(2)
+  document.getElementById('total-subtotal').textContent = formatearMoneda(subtotal)
+  document.getElementById('total-general').textContent = formatearMoneda(total)
   if (!modalCheckoutEl.hidden) recalcularPagos() // el modal puede seguir abierto si cambian cantidades
 }
 document.getElementById('impuesto').addEventListener('input', recalcularTotales)
@@ -195,7 +196,7 @@ document.getElementById('btn-generar-pago').addEventListener('click', () => {
 
   const { total } = calcularTotales()
   pagos = [{ metodo: 'efectivo', monto: Number(total.toFixed(2)) }] // punto de partida cómodo: todo en efectivo
-  document.getElementById('checkout-total').textContent = total.toFixed(2)
+  document.getElementById('checkout-total').textContent = formatearMoneda(total)
   document.getElementById('error-cobro').hidden = true
   renderPagos()
   modalCheckoutEl.hidden = false
@@ -242,15 +243,15 @@ function recalcularPagos() {
   const totalPagado = pagos.reduce((suma, p) => suma + (Number(p.monto) || 0), 0)
   const diferencia = totalPagado - total
 
-  document.getElementById('checkout-total').textContent = total.toFixed(2)
-  document.getElementById('pago-total-pagado').textContent = totalPagado.toFixed(2)
+  document.getElementById('checkout-total').textContent = formatearMoneda(total)
+  document.getElementById('pago-total-pagado').textContent = formatearMoneda(totalPagado)
 
   const diferenciaEl = document.getElementById('pago-diferencia')
   if (diferencia >= 0) {
-    diferenciaEl.textContent = diferencia > 0 ? `Vuelto: ${diferencia.toFixed(2)}` : ''
+    diferenciaEl.textContent = diferencia > 0 ? `Vuelto: ${formatearMoneda(diferencia)}` : ''
     diferenciaEl.style.color = ''
   } else {
-    diferenciaEl.textContent = `Falta: ${Math.abs(diferencia).toFixed(2)}`
+    diferenciaEl.textContent = `Falta: ${formatearMoneda(Math.abs(diferencia))}`
     diferenciaEl.style.color = '#a00'
   }
 }
@@ -267,7 +268,7 @@ function abrirPantallaQr(indice) {
   if (!pago.monto || Number(pago.monto) <= 0) return
 
   indiceQrActual = indice
-  document.getElementById('qr-completa-monto').textContent = `S/ ${Number(pago.monto).toFixed(2)}`
+  document.getElementById('qr-completa-monto').textContent = formatearMoneda(pago.monto)
   pantallaQrEl.hidden = false
 }
 
@@ -361,7 +362,7 @@ document.getElementById('btn-confirmar-venta').addEventListener('click', async (
     const items = carrito.map((l) => ({
       producto_id: l.producto_id, cantidad: l.cantidad, precio_unitario: l.precio_unitario,
     }))
-    const { id: facturaId, cuentaPorCobrarId } = await crearFactura(clienteActual.id, items, usuario.id, impuestoPct)
+    const { id: facturaId } = await crearFactura(clienteActual.id, items, usuario.id, impuestoPct)
 
     // Registramos cada método de pago por su monto realmente aplicado a
     // la venta (si pagaron de más en efectivo, ese exceso es el vuelto
@@ -371,7 +372,7 @@ document.getElementById('btn-confirmar-venta').addEventListener('click', async (
       if (restante <= 0) break
       const montoAplicado = Math.min(Number(pago.monto) || 0, restante)
       if (montoAplicado <= 0) continue
-      await registrarCobro(cuentaPorCobrarId, montoAplicado, pago.metodo, usuario.id)
+      await registrarCobro(facturaId, montoAplicado, pago.metodo, usuario.id)
       restante -= montoAplicado
     }
 

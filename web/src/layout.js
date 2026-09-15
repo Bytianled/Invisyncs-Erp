@@ -12,7 +12,6 @@ const PAGINAS = [
   { href: '/facturas.html', texto: 'Facturas', grupo: 'Ventas' },
   { href: '/proveedores.html', texto: 'Proveedores', grupo: 'Compras' },
   { href: '/ordenes.html', texto: 'Órdenes de compra', grupo: 'Compras' },
-  { href: '/cuentas-cobrar.html', texto: 'Cuentas por cobrar', grupo: 'Contabilidad' },
   { href: '/cuentas-pagar.html', texto: 'Cuentas por pagar', grupo: 'Contabilidad' },
 ]
 
@@ -33,6 +32,43 @@ export function renderSidebar() {
     html += `<a href="${p.href}"${clase}>${p.texto}</a>`
   }
   nav.innerHTML = html
+
+  agregarToggleSidebar()
+}
+
+// El botón ☰ solo se ve en pantallas angostas (ver style.css). Se inyecta
+// aquí — una sola vez, en un solo archivo — en vez de agregarlo a mano en
+// las ~20 páginas que ya llaman a renderSidebar().
+function agregarToggleSidebar() {
+  const topbar = document.querySelector('.topbar')
+  const sidebar = document.querySelector('.sidebar')
+  if (!topbar || !sidebar || document.getElementById('btn-toggle-sidebar')) return
+
+  const boton = document.createElement('button')
+  boton.id = 'btn-toggle-sidebar'
+  boton.type = 'button'
+  boton.className = 'btn-toggle-sidebar secundario'
+  boton.setAttribute('aria-label', 'Abrir menú')
+  boton.textContent = '☰'
+  topbar.prepend(boton)
+
+  boton.addEventListener('click', (evento) => {
+    evento.stopPropagation()
+    sidebar.classList.toggle('abierto')
+  })
+
+  // Clic fuera del sidebar (en el contenido) lo cierra de nuevo.
+  document.addEventListener('click', (evento) => {
+    if (!sidebar.classList.contains('abierto')) return
+    if (sidebar.contains(evento.target)) return
+    sidebar.classList.remove('abierto')
+  })
+
+  // Elegir una página del menú también lo cierra (evita que quede
+  // tapando el contenido mientras carga la siguiente pantalla).
+  sidebar.querySelector('nav')?.addEventListener('click', (evento) => {
+    if (evento.target.closest('a')) sidebar.classList.remove('abierto')
+  })
 }
 
 export function wireLogout(signOut) {

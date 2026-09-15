@@ -3,6 +3,7 @@ import { renderSidebar, wireLogout } from './layout'
 import { listarProductos, crearProducto, actualizarProducto, cambiarEstadoProducto, buscarProductoPorCodigo } from './api/productos'
 import { listarCategorias } from './api/categorias'
 import { registrarMovimiento } from './api/movimientos'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -29,7 +30,7 @@ async function cargarProductos() {
       <td>${p.codigo}</td>
       <td>${p.nombre}</td>
       <td>${p.categoria?.nombre ?? '-'}</td>
-      <td>${p.precio_venta}</td>
+      <td>${formatearMoneda(p.precio_venta)}</td>
       <td>${p.stock_actual} ${p.stock_actual <= p.stock_minimo ? '⚠️' : ''}</td>
       <td>${p.activo ? 'Activo' : 'Inactivo'}</td>
       <td>
@@ -65,7 +66,7 @@ codigoBuscarEl.addEventListener('blur', async () => {
     panelNuevoEl.hidden = true
     panelExistenteEl.hidden = false
     document.getElementById('info-existente').textContent =
-      `${productoEncontrado.codigo} - ${productoEncontrado.nombre} — Categoría: ${productoEncontrado.categoria?.nombre ?? 'sin categoría'} — Precio venta: ${productoEncontrado.precio_venta} — Stock actual: ${productoEncontrado.stock_actual}`
+      `${productoEncontrado.codigo} - ${productoEncontrado.nombre} — Categoría: ${productoEncontrado.categoria?.nombre ?? 'sin categoría'} — Precio venta: ${formatearMoneda(productoEncontrado.precio_venta)} — Stock actual: ${productoEncontrado.stock_actual}`
   } else {
     panelExistenteEl.hidden = true
     panelNuevoEl.hidden = false

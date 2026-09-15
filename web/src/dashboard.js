@@ -1,10 +1,10 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { ventasDelMes, tendenciaVentas, topProductos } from './api/dashboard'
-import { totalPendienteCobrar } from './api/cuentasPorCobrar'
 import { totalPendientePagar } from './api/cuentasPorPagar'
 import { listarStockBajo } from './api/productos'
-import { listarEstantesStockBajo } from './api/estanteProductos'
+import { listarEstantesStockBajo } from './api/estantes'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -14,17 +14,15 @@ wireLogout(signOut)
 
 // Todas las consultas son independientes entre sí, así que las pedimos
 // en paralelo con Promise.all en vez de esperarlas una por una.
-const [ventas, cobrar, pagar, stockBajo, estantesBajo] = await Promise.all([
+const [ventas, pagar, stockBajo, estantesBajo] = await Promise.all([
   ventasDelMes(),
-  totalPendienteCobrar(),
   totalPendientePagar(),
   listarStockBajo(),
   listarEstantesStockBajo(),
 ])
 
-document.getElementById('kpi-ventas').textContent = ventas.toFixed(2)
-document.getElementById('kpi-cobrar').textContent = cobrar.toFixed(2)
-document.getElementById('kpi-pagar').textContent = pagar.toFixed(2)
+document.getElementById('kpi-ventas').textContent = formatearMoneda(ventas)
+document.getElementById('kpi-pagar').textContent = formatearMoneda(pagar)
 document.getElementById('kpi-stock-bajo').textContent = stockBajo.length
 
 if (stockBajo.length > 0) {
@@ -43,7 +41,7 @@ if (estantesBajo.length > 0) {
   document.getElementById('kpi-estante-card').classList.add('alerta')
   document.getElementById('cuerpo-alertas-estante').innerHTML = estantesBajo.map((a) => `
     <tr>
-      <td>${a.estante?.nombre ?? '-'}</td>
+      <td>${a.mueble?.identificador ?? '-'}</td>
       <td>${a.producto?.codigo} - ${a.producto?.nombre}</td>
       <td>${a.stock_logico_actual}</td>
       <td>${a.stock_minimo_alerta}</td>
@@ -69,7 +67,13 @@ async function dibujarGraficoVentas(periodo) {
       labels: tendencia.map((t) => t.etiqueta),
       datasets: [{ label: 'Ventas', data: tendencia.map((t) => t.total), borderColor: '#2b4c7e', backgroundColor: 'rgba(43,76,126,0.1)', fill: true }],
     },
-    options: { plugins: { legend: { display: false } } },
+    options: {
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => formatearMoneda(ctx.parsed.y) } },
+      },
+      scales: { y: { ticks: { callback: (valor) => formatearMoneda(valor) } } },
+    },
   })
 }
 

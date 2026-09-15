@@ -1,6 +1,7 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { listarOrdenes, anularOrden } from './api/ordenesCompra'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -17,7 +18,7 @@ async function cargar() {
       <td>${o.numero_orden}</td>
       <td>${o.proveedor?.nombre ?? '-'}</td>
       <td>${new Date(o.fecha).toLocaleDateString()}</td>
-      <td>${o.total}</td>
+      <td>${formatearMoneda(o.total)}</td>
       <td>${o.estado}</td>
       <td>
         <a href="/orden-ver.html?id=${o.id}">Ver</a>

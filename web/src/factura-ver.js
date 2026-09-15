@@ -1,6 +1,8 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { obtenerFactura, listarDetalleFactura } from './api/facturas'
+import { badgeEstadoFactura } from './badges'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -21,7 +23,7 @@ if (!id) {
   contenidoEl.innerHTML = `
     <h2>Factura ${factura.numero_factura}</h2>
     <p><strong>Cliente:</strong> ${factura.cliente?.nombre ?? '-'} ${factura.cliente?.documento ? `(${factura.cliente.documento})` : ''}</p>
-    <p><strong>Fecha:</strong> ${new Date(factura.fecha).toLocaleString()} &nbsp; <strong>Estado:</strong> ${factura.estado}</p>
+    <p><strong>Fecha:</strong> ${new Date(factura.fecha).toLocaleString()} &nbsp; <strong>Estado:</strong> ${badgeEstadoFactura(factura.estado)}</p>
 
     <table>
       <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
@@ -30,17 +32,17 @@ if (!id) {
           <tr>
             <td>${d.producto.codigo} - ${d.producto.nombre}</td>
             <td>${d.cantidad}</td>
-            <td>${d.precio_unitario}</td>
-            <td>${d.subtotal}</td>
+            <td>${formatearMoneda(d.precio_unitario)}</td>
+            <td>${formatearMoneda(d.subtotal)}</td>
           </tr>
         `).join('')}
       </tbody>
     </table>
 
     <p style="text-align:right; margin-top:1rem">
-      Subtotal: ${factura.subtotal}<br>
-      Impuesto: ${factura.impuesto}<br>
-      <strong>Total: ${factura.total}</strong>
+      Subtotal: ${formatearMoneda(factura.subtotal)}<br>
+      Impuesto: ${formatearMoneda(factura.impuesto)}<br>
+      <strong>Total: ${formatearMoneda(factura.total)}</strong>
     </p>
 
     <button type="button" class="no-print" onclick="window.print()">Imprimir</button>

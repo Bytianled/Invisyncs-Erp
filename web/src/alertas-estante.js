@@ -1,6 +1,6 @@
 import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
-import { listarEstantesStockBajo } from './api/estanteProductos'
+import { listarEstantesStockBajo } from './api/estantes'
 
 const usuario = await requireSession()
 
@@ -16,8 +16,8 @@ if (alertas.length === 0) {
 } else {
   document.getElementById('cuerpo-alertas').innerHTML = alertas.map((a) => `
     <tr>
-      <td>${a.estante?.nombre ?? '-'}</td>
-      <td>${a.estante?.ubicacion ?? ''}</td>
+      <td>${a.mueble?.identificador ?? '-'}</td>
+      <td>Estante ${a.numero_estante}</td>
       <td>${a.producto?.codigo} - ${a.producto?.nombre}</td>
       <td>${a.stock_logico_actual}</td>
       <td>${a.stock_minimo_alerta}</td>
