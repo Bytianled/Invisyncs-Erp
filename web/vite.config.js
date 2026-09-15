@@ -12,7 +12,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // para producción, cuáles son TODAS las páginas HTML reales que existen
 // (si no las listamos aquí, solo empaquetaría index.html).
 const paginas = [
-  'index', 'dashboard', 'pos', 'productos', 'categorias', 'movimientos',
+  'index', 'dashboard', 'pos', 'recepcion-mercancia', 'categorias', 'movimientos',
   'estantes', 'alertas-estante',
   'clientes', 'proveedores',
   'facturas', 'nueva-factura', 'factura-ver',

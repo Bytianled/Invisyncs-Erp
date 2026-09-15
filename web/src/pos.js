@@ -272,11 +272,18 @@ function abrirPantallaQr(indice) {
   pantallaQrEl.hidden = false
 }
 
-// "Volver" hace las dos cosas a la vez: el cajero ya vio en su celular que
-// el pago llegó, así que cerrar esta pantalla YA cuenta como confirmación
-// — no hace falta un segundo botón aparte para eso.
-document.getElementById('btn-qr-completa-volver').addEventListener('click', () => {
+// "Pago hecho" es la confirmación manual real: el cajero vio en su celular
+// que el dinero llegó. La "✕" en la esquina, en cambio, solo cierra la
+// pantalla sin confirmar nada (ej. el cliente se arrepintió o hubo que
+// cancelar el cobro) — cerrar la pantalla ya NO implica que se pagó.
+document.getElementById('btn-qr-completa-pago-hecho').addEventListener('click', () => {
   if (indiceQrActual !== null) pagos[indiceQrActual].confirmado = true
+  pantallaQrEl.hidden = true
+  indiceQrActual = null
+  renderPagos()
+})
+
+document.getElementById('btn-qr-completa-cerrar').addEventListener('click', () => {
   pantallaQrEl.hidden = true
   indiceQrActual = null
   renderPagos()

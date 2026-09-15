@@ -6,7 +6,13 @@ export async function listarCategorias() {
   return data
 }
 
-export async function crearCategoria(nombre) {
-  const { error } = await supabase.from('categorias').insert({ nombre })
+export async function crearCategoria({ nombre, color }) {
+  const { data, error } = await supabase.from('categorias').insert({ nombre, color }).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function actualizarCategoria(id, cambios) {
+  const { error } = await supabase.from('categorias').update(cambios).eq('id', id)
   if (error) throw error
 }

@@ -13,8 +13,9 @@ export async function listarProductos(soloActivos = false) {
 }
 
 export async function crearProducto(producto) {
-  const { error } = await supabase.from('productos').insert(producto)
+  const { data, error } = await supabase.from('productos').insert(producto).select().single()
   if (error) throw error
+  return data
 }
 
 export async function actualizarProducto(id, cambios) {

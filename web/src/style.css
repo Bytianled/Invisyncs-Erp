@@ -39,6 +39,9 @@ button { cursor: pointer; padding: 0.5rem 1rem; border: 1px solid #2b4c7e; backg
 button.secundario { background: none; color: #2b4c7e; }
 .error { color: #a00; font-size: 0.9rem; }
 
+.campos-nueva-categoria { display: flex; gap: 0.75rem; align-items: flex-end; }
+.campos-nueva-categoria[hidden] { display: none; }
+
 /* ---- Checkout / tarjetas de método de pago ---- */
 .linea-pago { border: 1px solid #ddd; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; background: #fafafa; }
 .metodo-tiles { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
@@ -120,7 +123,7 @@ button.secundario { background: none; color: #2b4c7e; }
 }
 .mueble.alerta { animation: parpadeo-alerta-mueble 1s infinite; border-color: #dc2626; }
 
-.panel-mueble {
+.panel-lateral {
   width: 320px;
   flex-shrink: 0;
   background: #fff;
@@ -131,8 +134,8 @@ button.secundario { background: none; color: #2b4c7e; }
   max-height: 640px;
   overflow-y: auto;
 }
-.panel-mueble .cerrar { position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: #555; font-size: 1.1rem; }
-.panel-mueble h3 { margin: 0 0 0.1rem; padding-right: 1.5rem; }
+.panel-lateral .cerrar { position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: #555; font-size: 1.1rem; }
+.panel-lateral h3 { margin: 0 0 0.1rem; padding-right: 1.5rem; }
 .panel-subtitulo { color: #777; font-size: 0.85rem; margin: 0 0 1rem; }
 
 .fila-estante { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid #eee; }
@@ -151,6 +154,35 @@ button.secundario { background: none; color: #2b4c7e; }
 .panel-historial-titulo { margin: 1.5rem 0 0.5rem; font-size: 0.9rem; }
 .panel-historial { font-size: 0.78rem; color: #555; max-height: 160px; overflow-y: auto; }
 .panel-historial .fila-historial { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid #f0f0f0; }
+
+/* ---- Categorías: split-view (catálogo izq. / productos der.) ---- */
+.categorias-split { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; }
+
+.categorias-lista-panel {
+  width: 280px; flex-shrink: 0; background: #fff; border: 1px solid #ddd;
+  border-radius: 10px; padding: 1rem; max-height: 720px; overflow-y: auto;
+}
+.categorias-lista-panel input { width: 100%; padding: 0.5rem 0.7rem; border: 1px solid #ccc; border-radius: 6px; }
+.categorias-lista-panel #btn-nueva-categoria { padding: 0.5rem 0.8rem; }
+
+.categoria-fila {
+  position: relative;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.75rem;
+  margin-bottom: 0.35rem;
+  border-radius: 6px;
+  border-left: 5px solid var(--color, #8a8570);
+  background: #f9f8f5;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.categoria-fila:hover { background: #f0eee7; }
+.categoria-fila.seleccionada { background: color-mix(in srgb, var(--color, #2b4c7e) 16%, #fff); font-weight: bold; }
+.categoria-fila .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.categoria-fila .badge-total { font-size: 0.72rem; color: #555; background: #eee; padding: 0.1rem 0.5rem; border-radius: 999px; }
+.punto-alerta-inline { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; flex-shrink: 0; }
+
+.productos-panel { flex: 1; min-width: 0; }
 
 /* ---- Impresión (factura / orden) ---- */
 @media print {
@@ -188,8 +220,9 @@ button.secundario { background: none; color: #2b4c7e; }
   table { display: block; overflow-x: auto; }
   th, td { white-space: nowrap; }
 
-  .mapa-wrap { flex-direction: column; }
-  .panel-mueble { width: 100%; max-height: none; }
+  .mapa-wrap, .categorias-split { flex-direction: column; }
+  .panel-lateral { width: 100%; max-height: none; }
+  .categorias-lista-panel { width: 100%; max-height: 320px; }
 
   .linea-pago > div { flex-wrap: wrap; }
   .metodo-tile { font-size: 0.78rem; padding: 0.6rem 0.4rem; }

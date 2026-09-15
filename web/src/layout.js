@@ -3,8 +3,8 @@
 const PAGINAS = [
   { href: '/dashboard.html', texto: 'Dashboard', grupo: null },
   { href: '/pos.html', texto: 'Punto de venta', grupo: null },
-  { href: '/productos.html', texto: 'Productos', grupo: 'Inventario' },
   { href: '/categorias.html', texto: 'Categorías', grupo: 'Inventario' },
+  { href: '/recepcion-mercancia.html', texto: 'Recepción de Mercancía', grupo: 'Inventario' },
   { href: '/movimientos.html', texto: 'Movimientos', grupo: 'Inventario' },
   { href: '/estantes.html', texto: 'Estanterías', grupo: 'Estanterías' },
   { href: '/alertas-estante.html', texto: 'Alertas de reposición', grupo: 'Estanterías' },

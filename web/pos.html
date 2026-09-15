@@ -109,11 +109,12 @@
   <!-- Pantalla completa del QR: tapa TODO (incluyendo el modal de checkout
        detrás) para que el cliente, al escanear, solo vea el código. -->
   <div class="overlay" id="pantalla-qr" hidden style="z-index:20; background:#fff">
+    <button type="button" id="btn-qr-completa-cerrar" aria-label="Cancelar cobro" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:#555; font-size:1.5rem; padding:0.25rem 0.5rem;">✕</button>
     <div style="display:flex; flex-direction:column; align-items:center; gap:1rem; text-align:center">
-      <img src="/yape-qr.png" alt="Coloca tu QR de cobro en web/public/yape-qr.png" style="width: min(70vw, 380px); height: min(70vw, 380px); object-fit: contain" />
+      <img src="/yape-qr.png" alt="Coloca tu QR de cobro en web/public/yape-qr.png" style="width: min(85vmin, 480px); height: min(85vmin, 480px); object-fit: contain" />
       <p id="qr-completa-monto" style="font-size: 1.6rem; font-weight: bold"></p>
       <p style="color:#555">Escanea con Yape o Plin</p>
-      <button type="button" id="btn-qr-completa-volver">← Volver</button>
+      <button type="button" id="btn-qr-completa-pago-hecho">✅ Pago hecho</button>
     </div>
   </div>
 

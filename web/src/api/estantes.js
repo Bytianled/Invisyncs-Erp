@@ -43,6 +43,18 @@ export async function quitarProductoDeEstante(id) {
   if (error) throw error
 }
 
+// Mapa liviano producto_id -> stock en su estante principal. Lo usa
+// Categorías para mostrar, por producto, cuánto stock hay en almacén vs.
+// en estante sin tener que pedir un estante a la vez.
+export async function listarEstantesConProducto() {
+  const { data, error } = await supabase
+    .from('estantes')
+    .select('producto_id, stock_logico_actual')
+    .not('producto_id', 'is', null)
+  if (error) throw error
+  return data
+}
+
 // La usa Facturas: dice si un producto vive en algún estante (su "estante
 // principal"), o null si vive solo en el almacén.
 export async function obtenerEstantePorProducto(productoId) {

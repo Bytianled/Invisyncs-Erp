@@ -17,7 +17,7 @@ wireLogout(signOut)
 
 const mapaEl = document.getElementById('mapa-tienda')
 const errorMapaEl = document.getElementById('error-mapa')
-const panelEl = document.getElementById('panel-mueble')
+const panelEl = document.getElementById('panel-lateral')
 
 let muebles = []
 let modoEdicion = false
