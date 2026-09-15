@@ -90,9 +90,10 @@ export async function listarHistorialPorMueble(muebleId) {
 }
 
 // Registra un movimiento sobre el stock lógico de un estante.
-// 'reposicion' SUMA (llega del almacén) — 'venta' RESTA (se lo lleva un cliente).
+// 'reposicion' y 'devolucion' SUMAN (llega del almacén / vuelve por una
+// anulación) — 'venta' RESTA (se lo lleva un cliente).
 async function registrarMovimientoEstante(estante, tipo, cantidad, usuarioId) {
-  const delta = tipo === 'reposicion' ? cantidad : -cantidad
+  const delta = tipo === 'venta' ? -cantidad : cantidad
   const nuevoStock = estante.stock_logico_actual + delta
 
   if (nuevoStock < 0) {
@@ -140,4 +141,12 @@ export async function registrarReposicionEstante(estante, cantidad, usuarioId) {
 // (no del almacén — el cliente se lo lleva del mueble, no de la bodega).
 export async function registrarVentaDesdeEstante(estante, cantidad, usuarioId) {
   await registrarMovimientoEstante(estante, 'venta', cantidad, usuarioId)
+}
+
+// La usa Facturas al anular una venta: repone `cantidad` de vuelta al
+// estante SIN tocar el almacén (a diferencia de una reposición real, esto
+// no es mercancía nueva saliendo de bodega — es la misma que ya había
+// salido y el cliente devolvió).
+export async function registrarDevolucionEstante(estante, cantidad, usuarioId) {
+  await registrarMovimientoEstante(estante, 'devolucion', cantidad, usuarioId)
 }

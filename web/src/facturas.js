@@ -32,9 +32,17 @@ async function cargar() {
 tablaEl.addEventListener('click', async (evento) => {
   const boton = evento.target.closest('button[data-accion="anular"]')
   if (!boton) return
-  if (!confirm('¿Anular esta factura? Esta acción no puede deshacerse.')) return
-  await anularFactura(Number(boton.dataset.id))
-  await cargar()
+  if (!confirm('¿Anular esta factura? Esta acción no puede deshacerse y devolverá el stock vendido.')) return
+
+  const errorEl = document.getElementById('error')
+  errorEl.hidden = true
+  try {
+    await anularFactura(Number(boton.dataset.id), usuario.id)
+    await cargar()
+  } catch (e) {
+    errorEl.textContent = e.message
+    errorEl.hidden = false
+  }
 })
 
 await cargar()

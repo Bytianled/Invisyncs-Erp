@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { registrarMovimiento } from './movimientos'
-import { obtenerEstantePorProducto, registrarVentaDesdeEstante } from './estantes'
+import { obtenerEstantePorProducto, registrarVentaDesdeEstante, registrarDevolucionEstante } from './estantes'
 
 export async function listarFacturas() {
   const { data, error } = await supabase
@@ -84,7 +84,29 @@ export async function crearFactura(clienteId, items, usuarioId, impuestoPorcenta
   return { id: factura.id }
 }
 
-export async function anularFactura(id) {
+// Anular una venta no es solo cambiarle el estado: hay que devolver el
+// stock que la venta descontó, al mismo lugar de donde salió (estante o
+// almacén — igual que crearFactura decide dónde descontar, esto decide
+// dónde devolver).
+export async function anularFactura(id, usuarioId) {
+  const factura = await obtenerFactura(id)
+  if (factura.estado === 'anulada') {
+    throw new Error('Esta factura ya está anulada.')
+  }
+
+  const items = await listarDetalleFactura(id)
+  for (const item of items) {
+    const estante = await obtenerEstantePorProducto(item.producto_id)
+    if (estante) {
+      await registrarDevolucionEstante(estante, item.cantidad, usuarioId)
+    } else {
+      await registrarMovimiento({
+        producto_id: item.producto_id, tipo: 'entrada', cantidad: item.cantidad,
+        motivo: 'Anulación de factura ' + factura.numero_factura, usuario_id: usuarioId,
+      })
+    }
+  }
+
   const { error } = await supabase.from('facturas').update({ estado: 'anulada' }).eq('id', id)
   if (error) throw error
 }
