@@ -4,110 +4,67 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ERP / DSS — Iniciar sesión</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { background-color: #000000; }
-    
-    /* Panel de cristal flotante */
-    .glass-panel {
-      background: rgba(24, 24, 27, 0.4);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-    }
-    
-    /* Inputs premium */
-    .input-glass {
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #f4f4f5;
-      transition: all 0.3s ease;
-    }
-    .input-glass:focus {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.2);
-      outline: none;
-    }
-
-    /* Animación lenta para las luces de fondo */
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      33% { transform: translate(30px, -50px) scale(1.1); }
-      66% { transform: translate(-20px, 20px) scale(0.9); }
-      100% { transform: translate(0, 0) scale(1); }
-    }
-    .animate-float { animation: float 10s infinite ease-in-out; }
-    .delay-5000 { animation-delay: 5s; }
-
-    /* Asegurar que JS pueda ocultar los formularios */
-    [hidden] { display: none !important; }
-  </style>
+  <!-- Ahora todo carga desde tu CSS central -->
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body class="text-zinc-300 font-sans antialiased min-h-screen flex items-center justify-center relative overflow-hidden">
+<body class="login-body dark-theme">
 
   <!-- Luces Ambientales (Portal effect) -->
-  <div class="absolute w-[60vw] h-[60vw] md:w-[40vw] md:h-[40vw] bg-cyan-600/20 rounded-full blur-[100px] top-[-10%] left-[-10%] pointer-events-none animate-float"></div>
-  <div class="absolute w-[50vw] h-[50vw] md:w-[35vw] md:h-[35vw] bg-fuchsia-600/20 rounded-full blur-[100px] bottom-[-10%] right-[-10%] pointer-events-none animate-float delay-5000"></div>
+  <div class="luz-ambiental luz-cian"></div>
+  <div class="luz-ambiental luz-fucsia delay"></div>
 
   <!-- Contenedor del Login -->
-  <div class="glass-panel rounded-[2rem] w-full max-w-md p-8 sm:p-10 relative z-10 mx-4">
+  <div class="glass-panel login-box">
     
     <!-- Logo / Marca -->
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-bold tracking-tight text-white mb-2">
-        ERP <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">/ DSS</span>
-      </h1>
-      <p class="text-sm font-medium text-zinc-500">Bienvenido de vuelta</p>
+    <div class="login-header">
+      <h1>ERP <span class="text-gradient">/ DSS</span></h1>
+      <p>Bienvenido de vuelta</p>
     </div>
 
     <!-- 1. Formulario de Inicio de Sesión -->
-    <form id="form-entrar" class="flex flex-col gap-5">
-      <label class="block">
-        <span class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 ml-1">Correo Electrónico</span>
-        <input type="email" id="email" required class="input-glass w-full px-4 py-3.5 rounded-xl text-sm placeholder-zinc-600 focus:ring-1 focus:ring-cyan-500/50" placeholder="tu@correo.com" />
+    <form id="form-entrar" class="form-login">
+      <label>
+        <span>Correo Electrónico</span>
+        <input type="email" id="email" class="input-glass" required placeholder="tu@correo.com" />
       </label>
       
-      <label class="block">
-        <span class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 ml-1">Contraseña</span>
-        <input type="password" id="password" required minlength="6" class="input-glass w-full px-4 py-3.5 rounded-xl text-sm focus:ring-1 focus:ring-cyan-500/50" placeholder="••••••••" />
+      <label>
+        <span>Contraseña</span>
+        <input type="password" id="password" class="input-glass" required minlength="6" placeholder="••••••••" />
       </label>
       
-      <p class="text-xs font-medium text-red-400 bg-red-950/50 border border-red-900/50 px-4 py-2.5 rounded-lg hidden text-center" id="error"></p>
+      <p class="error-msg" id="error" hidden></p>
       
-      <button type="submit" class="w-full mt-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transform hover:-translate-y-0.5">
-        Iniciar sesión
-      </button>
+      <button type="submit" class="btn-primary">Iniciar sesión</button>
     </form>
 
-    <!-- 2. Formulario de Registro (Oculto por defecto) -->
-    <form id="form-registrar" hidden class="flex flex-col gap-5">
-      <label class="block">
-        <span class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 ml-1">Nombre Completo</span>
-        <input type="text" id="nombre" required class="input-glass w-full px-4 py-3.5 rounded-xl text-sm focus:ring-1 focus:ring-fuchsia-500/50" placeholder="Juan Pérez" />
+    <!-- 2. Formulario de Registro -->
+    <form id="form-registrar" hidden class="form-login">
+      <label>
+        <span>Nombre Completo</span>
+        <input type="text" id="nombre" class="input-glass" required placeholder="Juan Pérez" />
       </label>
 
-      <label class="block">
-        <span class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 ml-1">Correo Electrónico</span>
-        <input type="email" id="email-registro" required class="input-glass w-full px-4 py-3.5 rounded-xl text-sm focus:ring-1 focus:ring-fuchsia-500/50" placeholder="tu@correo.com" />
+      <label>
+        <span>Correo Electrónico</span>
+        <input type="email" id="email-registro" class="input-glass" required placeholder="tu@correo.com" />
       </label>
       
-      <label class="block">
-        <span class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 ml-1">Contraseña</span>
-        <input type="password" id="password-registro" required minlength="6" class="input-glass w-full px-4 py-3.5 rounded-xl text-sm focus:ring-1 focus:ring-fuchsia-500/50" placeholder="Mínimo 6 caracteres" />
+      <label>
+        <span>Contraseña</span>
+        <input type="password" id="password-registro" class="input-glass" required minlength="6" placeholder="Mínimo 6 caracteres" />
       </label>
       
-      <p class="text-xs font-medium text-red-400 bg-red-950/50 border border-red-900/50 px-4 py-2.5 rounded-lg hidden text-center" id="error-registro"></p>
+      <p class="error-msg" id="error-registro" hidden></p>
       
-      <button type="submit" class="w-full mt-2 bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-[0_0_20px_rgba(217,70,239,0.3)] hover:shadow-[0_0_25px_rgba(217,70,239,0.5)] transform hover:-translate-y-0.5">
-        Crear cuenta
-      </button>
+      <button type="submit" class="btn-secondary">Crear cuenta</button>
     </form>
 
     <!-- Botón Toggle de Modo -->
-    <div class="mt-8 text-center pt-6 border-t border-white/5">
-      <button type="button" class="text-zinc-500 hover:text-white text-sm transition-colors font-medium relative group" id="btn-cambiar-modo">
-        ¿No tienes cuenta? <span class="text-zinc-300 group-hover:text-white underline decoration-zinc-600 underline-offset-4">Regístrate</span>
+    <div class="login-footer">
+      <button type="button" id="btn-cambiar-modo">
+        ¿No tienes cuenta? <span>Regístrate</span>
       </button>
     </div>
 

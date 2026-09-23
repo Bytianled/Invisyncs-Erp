@@ -20,6 +20,19 @@
       <div class="content">
         <h2>Dashboard</h2>
 
+        <div class="card asistente-card">
+          <h3 style="margin-top:0">🤖 Asistente del Dashboard</h3>
+          <p style="color:#777; font-size:0.85rem; margin-top:-0.5rem">
+            Pregunta en español sobre tus datos actuales — ej. "¿qué productos tienen stock bajo?" o "¿cuánto vendí esta semana?"
+          </p>
+          <form id="form-asistente" style="display:flex; gap:0.5rem">
+            <input type="text" id="pregunta-asistente" placeholder="Escribe tu pregunta..." autocomplete="off" style="flex:1" />
+            <button type="submit" id="btn-preguntar">Preguntar</button>
+          </form>
+          <p class="asistente-respuesta" id="respuesta-asistente" hidden></p>
+          <p class="error" id="error-asistente" hidden></p>
+        </div>
+
         <div class="kpi-grid">
           <div class="card kpi-card">
             <span class="label">Ventas del mes</span>

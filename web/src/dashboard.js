@@ -5,12 +5,52 @@ import { totalPendientePagar } from './api/cuentasPorPagar'
 import { listarStockBajo } from './api/productos'
 import { listarEstantesStockBajo } from './api/estantes'
 import { formatearMoneda } from './moneda'
+import { supabase } from './lib/supabase'
 
 const usuario = await requireSession()
 
 document.getElementById('usuario-email').textContent = usuario.email
 renderSidebar()
 wireLogout(signOut)
+
+// --- Asistente del Dashboard: consulta datos reales vía una Edge Function
+// (Gemini con "function calling" contra Supabase) — nunca inventa cifras.
+document.getElementById('form-asistente').addEventListener('submit', async (evento) => {
+  evento.preventDefault()
+  const pregunta = document.getElementById('pregunta-asistente').value.trim()
+  if (!pregunta) return
+
+  const errorEl = document.getElementById('error-asistente')
+  const respuestaEl = document.getElementById('respuesta-asistente')
+  const botonEl = document.getElementById('btn-preguntar')
+  errorEl.hidden = true
+  respuestaEl.hidden = true
+  botonEl.disabled = true
+  botonEl.textContent = 'Pensando...'
+
+  try {
+    const { data, error } = await supabase.functions.invoke('asistente-dashboard', { body: { pregunta } })
+    if (error) {
+      // El SDK de Supabase solo da un mensaje genérico ("non-2xx status
+      // code") — el detalle real que mandó nuestra función va en el
+      // cuerpo de la respuesta, hay que leerlo aparte.
+      let detalle = error.message
+      if (error.context) {
+        try { detalle = (await error.context.json())?.error ?? detalle } catch { /* el cuerpo no era JSON */ }
+      }
+      throw new Error(detalle)
+    }
+    if (data.error) throw new Error(data.error)
+    respuestaEl.textContent = data.respuesta
+    respuestaEl.hidden = false
+  } catch (e) {
+    errorEl.textContent = 'No se pudo consultar al asistente: ' + e.message
+    errorEl.hidden = false
+  } finally {
+    botonEl.disabled = false
+    botonEl.textContent = 'Preguntar'
+  }
+})
 
 // Todas las consultas son independientes entre sí, así que las pedimos
 // en paralelo con Promise.all en vez de esperarlas una por una.
@@ -52,42 +92,46 @@ if (estantesBajo.length > 0) {
   document.getElementById('mensaje-sin-alertas-estante').hidden = false
 }
 
-// --- Gráficos con selector de período (Día / Semana / Mes) ---
-// Chart.js no deja redibujar sobre el mismo <canvas> sin antes destruir
-// la instancia anterior — por eso guardamos una referencia a cada gráfico.
-let chartVentas = null
-let chartTop = null
+// --- Gráficos de barras con selector de período (Día / Semana / Mes) ---
+// Cada gráfico se crea UNA sola vez; después solo se le cambian los datos
+// y se llama a chart.update(), así Chart.js anima la barra subiendo o
+// bajando en vez de redibujar todo de golpe.
+let periodoVentas = 'mes'
+let periodoTop = 'mes'
 
-async function dibujarGraficoVentas(periodo) {
-  const tendencia = await tendenciaVentas(periodo)
-  chartVentas?.destroy()
-  chartVentas = new Chart(document.getElementById('grafico-ventas'), {
-    type: 'line',
-    data: {
-      labels: tendencia.map((t) => t.etiqueta),
-      datasets: [{ label: 'Ventas', data: tendencia.map((t) => t.total), borderColor: '#2b4c7e', backgroundColor: 'rgba(43,76,126,0.1)', fill: true }],
+const chartVentas = new Chart(document.getElementById('grafico-ventas'), {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Ventas', data: [], backgroundColor: '#2b4c7e' }] },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => formatearMoneda(ctx.parsed.y) } },
     },
-    options: {
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (ctx) => formatearMoneda(ctx.parsed.y) } },
-      },
-      scales: { y: { ticks: { callback: (valor) => formatearMoneda(valor) } } },
-    },
-  })
+    scales: { y: { beginAtZero: true, ticks: { callback: (valor) => formatearMoneda(valor) } } },
+  },
+})
+
+const chartTop = new Chart(document.getElementById('grafico-top'), {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Unidades vendidas', data: [], backgroundColor: '#3f6b4a' }] },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+  },
+})
+
+async function actualizarGraficoVentas() {
+  const tendencia = await tendenciaVentas(periodoVentas)
+  chartVentas.data.labels = tendencia.map((t) => t.etiqueta)
+  chartVentas.data.datasets[0].data = tendencia.map((t) => t.total)
+  chartVentas.update()
 }
 
-async function dibujarGraficoTop(periodo) {
-  const top = await topProductos(periodo, 5)
-  chartTop?.destroy()
-  chartTop = new Chart(document.getElementById('grafico-top'), {
-    type: 'bar',
-    data: {
-      labels: top.map((t) => t.nombre),
-      datasets: [{ label: 'Unidades vendidas', data: top.map((t) => t.cantidad), backgroundColor: '#3f6b4a' }],
-    },
-    options: { plugins: { legend: { display: false } } },
-  })
+async function actualizarGraficoTop() {
+  const top = await topProductos(periodoTop, 5)
+  chartTop.data.labels = top.map((t) => t.nombre)
+  chartTop.data.datasets[0].data = top.map((t) => t.cantidad)
+  chartTop.update()
 }
 
 document.querySelectorAll('.metodo-tiles[data-grafico]').forEach((grupo) => {
@@ -98,10 +142,39 @@ document.querySelectorAll('.metodo-tiles[data-grafico]').forEach((grupo) => {
     grupo.querySelectorAll('.metodo-tile').forEach((t) => t.classList.remove('seleccionado'))
     tile.classList.add('seleccionado')
 
-    const periodo = tile.dataset.periodo
-    if (grupo.dataset.grafico === 'ventas') dibujarGraficoVentas(periodo)
-    else dibujarGraficoTop(periodo)
+    if (grupo.dataset.grafico === 'ventas') {
+      periodoVentas = tile.dataset.periodo
+      actualizarGraficoVentas()
+    } else {
+      periodoTop = tile.dataset.periodo
+      actualizarGraficoTop()
+    }
   })
 })
 
-await Promise.all([dibujarGraficoVentas('mes'), dibujarGraficoTop('mes')])
+await Promise.all([actualizarGraficoVentas(), actualizarGraficoTop()])
+
+// --- Tiempo real: una venta sube la barra, una anulación la baja ---
+// Ante cualquier cambio en facturas (venta nueva o factura anulada) o en
+// sus líneas de detalle, se vuelven a pedir los totales a la base de datos
+// en vez de sumar/restar a mano en el navegador: si se perdiera algún
+// evento (ej. un corte de wifi), el gráfico no queda descuadrado.
+//
+// Se espera un momento antes de refrescar porque una sola venta genera
+// varios eventos seguidos (la factura + una línea por producto) — así se
+// actualiza una vez, con la venta completa, y no a medias.
+let temporizadorRefresco = null
+
+function programarRefresco() {
+  clearTimeout(temporizadorRefresco)
+  temporizadorRefresco = setTimeout(async () => {
+    const [ventasMes] = await Promise.all([ventasDelMes(), actualizarGraficoVentas(), actualizarGraficoTop()])
+    document.getElementById('kpi-ventas').textContent = formatearMoneda(ventasMes)
+  }, 600)
+}
+
+supabase
+  .channel('dashboard-ventas')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'facturas' }, programarRefresco)
+  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'factura_detalle' }, programarRefresco)
+  .subscribe()

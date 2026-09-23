@@ -11,6 +11,18 @@ export async function registrarCobro(facturaId, monto, metodoPago, usuarioId) {
   if (error) throw error
 }
 
+// La usa el comprobante simulado: desglose de métodos de pago usados en
+// una venta (puede ser más de uno — pago mixto efectivo/Yape/tarjeta).
+export async function listarPagosPorFactura(facturaId) {
+  const { data, error } = await supabase
+    .from('pagos')
+    .select('metodo_pago, monto')
+    .eq('tipo', 'cobro')
+    .eq('factura_id', facturaId)
+  if (error) throw error
+  return data
+}
+
 export async function registrarPago(cuentaId, monto, metodoPago, usuarioId) {
   const { error } = await supabase.from('pagos').insert({
     tipo: 'pago', cuenta_id: cuentaId, monto, metodo_pago: metodoPago, usuario_id: usuarioId,

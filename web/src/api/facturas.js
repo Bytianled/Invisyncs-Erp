@@ -14,7 +14,7 @@ export async function listarFacturas() {
 export async function obtenerFactura(id) {
   const { data, error } = await supabase
     .from('facturas')
-    .select('*, cliente:clientes(nombre, documento)')
+    .select('*, cliente:clientes(nombre, documento, tipo_documento, es_generico)')
     .eq('id', id)
     .single()
   if (error) throw error
