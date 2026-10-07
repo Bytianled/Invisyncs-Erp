@@ -252,6 +252,8 @@ button.secundario:hover { background: rgba(43, 76, 126, 0.2); box-shadow: none;}
 .recibo-footer { text-align: center; font-size: 0.7rem; color: #555; margin-top: 0.75rem; }
 .recibo-acciones { max-width: 302px; margin: 1.5rem auto 0; display: flex; gap: 0.5rem; justify-content: center; }
 
+.grafico-vacio { text-align: center; color: #888; font-size: 0.85rem; margin: 0.5rem 0 0; }
+
 /* ---- Asistente del Dashboard ---- */
 .asistente-card { margin-bottom: var(--bento-gap); }
 .asistente-card input[type="text"] { width: 100%; padding: 0.8rem; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; font-size: 0.95rem; background: rgba(255,255,255,0.7); outline: none;}

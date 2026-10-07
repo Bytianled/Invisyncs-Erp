@@ -2,6 +2,8 @@ import { requireSession, signOut } from './auth'
 import { renderSidebar, wireLogout } from './layout'
 import { buscarProductoPorCodigo, crearProducto, recibirStock } from './api/productos'
 import { listarCategorias, crearCategoria } from './api/categorias'
+import { listarRecepciones } from './api/movimientos'
+import { formatearMoneda } from './moneda'
 
 const usuario = await requireSession()
 
@@ -197,6 +199,7 @@ document.getElementById('btn-confirmar-recepcion').addEventListener('click', asy
     exitoEl.hidden = false
     recepcion = []
     renderTabla()
+    await cargarHistorial()
     inputCodigoEl.focus()
   } catch (e) {
     errorEl.textContent = e.message
@@ -204,4 +207,31 @@ document.getElementById('btn-confirmar-recepcion').addEventListener('click', asy
   }
 })
 
+// --- Historial: lo que ya quedó registrado en la base de datos ---
+// La tabla de arriba es solo temporal (se vacía al confirmar); esta muestra
+// las entradas reales guardadas, para comprobar que cada ingreso se registró.
+async function cargarHistorial() {
+  const errorEl = document.getElementById('error-historial')
+  errorEl.hidden = true
+  try {
+    const historial = await listarRecepciones()
+    document.getElementById('mensaje-sin-historial').hidden = historial.length > 0
+    document.getElementById('tabla-historial').innerHTML = historial.map((m) => `
+      <tr>
+        <td>${new Date(m.fecha).toLocaleString()}</td>
+        <td>${m.producto?.codigo ?? '-'}</td>
+        <td>${m.producto?.nombre ?? '-'}</td>
+        <td>${m.cantidad}</td>
+        <td>${m.costo_unitario != null ? formatearMoneda(m.costo_unitario) : '—'}</td>
+        <td>${m.fecha_vencimiento ?? '—'}</td>
+        <td>${m.usuario?.nombre ?? '-'}</td>
+      </tr>
+    `).join('')
+  } catch (e) {
+    errorEl.textContent = 'No se pudo cargar el historial: ' + e.message
+    errorEl.hidden = false
+  }
+}
+
 renderTabla()
+await cargarHistorial()

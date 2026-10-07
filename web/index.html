@@ -3,73 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ERP / DSS — Iniciar sesión</title>
-  <!-- Ahora todo carga desde tu CSS central -->
-  <link rel="stylesheet" href="/src/style.css" />
+  <meta name="theme-color" content="#303b4d" />
+  <title>MR. MARKET — Iniciar sesión</title>
+  <link rel="stylesheet" href="/src/login.css" />
 </head>
-<body class="login-body dark-theme">
-
-  <!-- Luces Ambientales (Portal effect) -->
-  <div class="luz-ambiental luz-cian"></div>
-  <div class="luz-ambiental luz-fucsia delay"></div>
-
-  <!-- Contenedor del Login -->
-  <div class="glass-panel login-box">
-    
-    <!-- Logo / Marca -->
-    <div class="login-header">
-      <h1>ERP <span class="text-gradient">/ DSS</span></h1>
-      <p>Bienvenido de vuelta</p>
-    </div>
-
-    <!-- 1. Formulario de Inicio de Sesión -->
-    <form id="form-entrar" class="form-login">
-      <label>
-        <span>Correo Electrónico</span>
-        <input type="email" id="email" class="input-glass" required placeholder="tu@correo.com" />
-      </label>
-      
-      <label>
-        <span>Contraseña</span>
-        <input type="password" id="password" class="input-glass" required minlength="6" placeholder="••••••••" />
-      </label>
-      
-      <p class="error-msg" id="error" hidden></p>
-      
-      <button type="submit" class="btn-primary">Iniciar sesión</button>
-    </form>
-
-    <!-- 2. Formulario de Registro -->
-    <form id="form-registrar" hidden class="form-login">
-      <label>
-        <span>Nombre Completo</span>
-        <input type="text" id="nombre" class="input-glass" required placeholder="Juan Pérez" />
-      </label>
-
-      <label>
-        <span>Correo Electrónico</span>
-        <input type="email" id="email-registro" class="input-glass" required placeholder="tu@correo.com" />
-      </label>
-      
-      <label>
-        <span>Contraseña</span>
-        <input type="password" id="password-registro" class="input-glass" required minlength="6" placeholder="Mínimo 6 caracteres" />
-      </label>
-      
-      <p class="error-msg" id="error-registro" hidden></p>
-      
-      <button type="submit" class="btn-secondary">Crear cuenta</button>
-    </form>
-
-    <!-- Botón Toggle de Modo -->
-    <div class="login-footer">
-      <button type="button" id="btn-cambiar-modo">
-        ¿No tienes cuenta? <span>Regístrate</span>
-      </button>
-    </div>
-
-  </div>
-
+<body>
+  <main class="login-shell">
+    <section class="login-panel" aria-labelledby="titulo-formulario">
+      <div class="login-box" data-mode="entrar">
+        <div class="auth-band" aria-hidden="true"><span class="band-inner"><small><b>MR.</b> MARKET</small><span id="band-saludo">Bienvenido<br><em>de vuelta.</em></span></span></div>
+        <p class="eyebrow">COMENCEMOS</p>
+        <h2 id="titulo-formulario">Bienvenido de vuelta</h2>
+        <p id="descripcion-formulario" class="description">Ingresa tus datos para acceder a tu negocio.</p>
+        <form id="form-entrar">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" required autocomplete="username" placeholder="tu@correo.com" />
+          <label for="password">Contraseña</label>
+          <div class="password-field"><input type="password" id="password" required autocomplete="current-password" placeholder="Tu contraseña" /><button type="button" class="password-toggle" aria-controls="password" aria-pressed="false">Mostrar</button></div>
+          <p class="message error" id="error" role="alert" hidden></p>
+          <button type="submit" class="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+        </form>
+        <form id="form-registrar" hidden>
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" required autocomplete="name" maxlength="100" placeholder="Tu nombre y apellido" />
+          <label for="email-registro">Correo electrónico</label>
+          <input type="email" id="email-registro" required autocomplete="email" placeholder="tu@correo.com" />
+          <label for="password-registro">Contraseña</label>
+          <div class="password-field"><input type="password" id="password-registro" required minlength="6" autocomplete="new-password" aria-describedby="ayuda-password" placeholder="Crea una contraseña" /><button type="button" class="password-toggle" aria-controls="password-registro" aria-pressed="false">Mostrar</button></div>
+          <p id="ayuda-password" class="field-help">Usa al menos 6 caracteres.</p>
+          <p class="message error" id="error-registro" role="alert" hidden></p>
+          <button type="submit" class="submit">Crear cuenta <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="estado-registro" class="message success" role="status" hidden></p>
+        <div class="login-footer"><button type="button" id="btn-cambiar-modo">¿No tienes cuenta? <strong>Regístrate</strong></button></div>
+        <p class="access-note">Tu espacio para gestionar el día a día.</p>
+      </div>
+    </section>
+  </main>
   <script type="module" src="/src/login.js"></script>
 </body>
 </html>

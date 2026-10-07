@@ -6,6 +6,10 @@ import { listarStockBajo } from './api/productos'
 import { listarEstantesStockBajo } from './api/estantes'
 import { formatearMoneda } from './moneda'
 import { supabase } from './lib/supabase'
+// Chart.js viene del proyecto (npm), no de un CDN: si la descarga externa
+// fallaba, `new Chart` rompía el script entero y con él los botones
+// Día/Semana/Mes que se conectan más abajo.
+import Chart from 'chart.js/auto'
 
 const usuario = await requireSession()
 
@@ -120,18 +124,36 @@ const chartTop = new Chart(document.getElementById('grafico-top'), {
   },
 })
 
+// Sin ventas en el período (o si la consulta falla) se muestra un aviso
+// debajo del gráfico en vez de dejar el recuadro en blanco sin explicación.
+function mostrarAvisoGrafico(id, mensaje) {
+  const aviso = document.getElementById(id)
+  aviso.textContent = mensaje ?? ''
+  aviso.hidden = !mensaje
+}
+
 async function actualizarGraficoVentas() {
-  const tendencia = await tendenciaVentas(periodoVentas)
-  chartVentas.data.labels = tendencia.map((t) => t.etiqueta)
-  chartVentas.data.datasets[0].data = tendencia.map((t) => t.total)
-  chartVentas.update()
+  try {
+    const tendencia = await tendenciaVentas(periodoVentas)
+    chartVentas.data.labels = tendencia.map((t) => t.etiqueta)
+    chartVentas.data.datasets[0].data = tendencia.map((t) => t.total)
+    chartVentas.update()
+    mostrarAvisoGrafico('vacio-ventas', tendencia.length === 0 ? 'Aún no hay ventas en este período.' : null)
+  } catch (e) {
+    mostrarAvisoGrafico('vacio-ventas', 'No se pudieron cargar las ventas: ' + e.message)
+  }
 }
 
 async function actualizarGraficoTop() {
-  const top = await topProductos(periodoTop, 5)
-  chartTop.data.labels = top.map((t) => t.nombre)
-  chartTop.data.datasets[0].data = top.map((t) => t.cantidad)
-  chartTop.update()
+  try {
+    const top = await topProductos(periodoTop, 5)
+    chartTop.data.labels = top.map((t) => t.nombre)
+    chartTop.data.datasets[0].data = top.map((t) => t.cantidad)
+    chartTop.update()
+    mostrarAvisoGrafico('vacio-top', top.length === 0 ? 'Aún no hay productos vendidos en este período.' : null)
+  } catch (e) {
+    mostrarAvisoGrafico('vacio-top', 'No se pudo cargar el ranking: ' + e.message)
+  }
 }
 
 document.querySelectorAll('.metodo-tiles[data-grafico]').forEach((grupo) => {
