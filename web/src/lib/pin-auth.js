@@ -15,7 +15,7 @@ export async function signInWithPin(role, pin) {
       cache: 'no-store',
     })
   } catch {
-    throw new Error('No se pudo conectar al servicio de acceso. Revisa tu conexión e inténtalo de nuevo.')
+    throw new Error('No se pudo contactar al servicio de PIN. Puede estar pendiente de activación o haber un problema de conexión. Contacta al administrador.')
   }
   const result = await response.json().catch(() => ({}))
   if (response.status === 429) {

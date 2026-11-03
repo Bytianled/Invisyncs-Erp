@@ -45,6 +45,17 @@ test('Invalid PIN and locked role cannot generate sessions', async () => {
     if (status === 429) assert.equal(response.headers.get('Retry-After'), '900')
   }
 })
+test('Spanish labels and internal role identifiers use the database role names', async () => {
+  for (const [input, expected] of [['Administrador', 'admin'], ['admin', 'admin'], ['Almacén', 'inventario'], ['almacen', 'inventario'], ['inventario', 'inventario'], ['Cajero', 'ventas'], ['ventas', 'ventas']]) {
+    const f = fixture({ ok: false, code: 'invalid_credentials' })
+    const response = await f.request({ role: input, pin: '1234' })
+    assert.equal(response.status, 401)
+    assert.equal(f.calls[0].args.p_role, expected)
+  }
+  const f = fixture()
+  assert.equal((await f.request({ role: 'constructor', pin: '1234' })).status, 400)
+  assert.equal(f.calls.length, 0)
+})
 test('Identity supplied by client is ignored; verified identity creates real session payload', async () => {
   const f = fixture()
   const response = await f.request({ role: 'admin', pin: '1234', email: 'attacker@example.invalid', user_id: 'other' })

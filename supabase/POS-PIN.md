@@ -32,7 +32,7 @@ otros usuarios de la misma cuenta; es una limitación de las cuentas compartidas
 4. Con la CLI autenticada, desde la raíz:
 
    ```powershell
-   npx supabase functions deploy pos-login --project-ref jplmaxhnopdywsrtgpay --no-verify-jwt
+   npx supabase functions deploy pos-login --remote=jplmaxhnopdywsrtgpay --no-verify-jwt --use-api --yes
    ```
 
    `verify_jwt = false` solo se aplica a este endpoint de login. Su autorización
@@ -53,6 +53,16 @@ esa autorización en la base de datos.
 Las pruebas de la migración se hacen en una transacción revertida: PIN válido,
 inválido, bloqueo al quinto error, rechazo durante el bloqueo y ausencia de acceso
 de `anon`/`authenticated` al esquema y a las funciones administrativas.
+
+Para comprobar el servicio publicado desde la raíz, sin alterar datos del negocio:
+
+```powershell
+node --env-file=web/.env --env-file=web/.env.pos.local web/scripts/verify-pos.mjs
+```
+
+El 3 de noviembre de 2026 se verificaron los tres accesos en MrMarketErp:
+rechazo de PIN incorrecto, sesión válida, perfil del rol, consultas del dashboard,
+renovación y cierre de sesión. La función `pos-login` está publicada.
 
 Referencias: [generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink),
 [verifyOtp](https://supabase.com/docs/reference/javascript/auth-verifyotp),
