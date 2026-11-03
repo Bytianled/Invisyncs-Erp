@@ -1,0 +1,4 @@
+[functions.pos-login]
+# Endpoint de inicio de sesión: todavía no existe un JWT del usuario.
+# Valida el PIN en PostgreSQL antes de emitir una sesión de Supabase Auth.
+verify_jwt = false

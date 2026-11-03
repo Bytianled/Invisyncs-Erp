@@ -10,32 +10,33 @@
 <body>
   <main class="login-shell">
     <section class="login-panel" aria-labelledby="titulo-formulario">
-      <div class="login-box" data-mode="entrar">
-        <div class="auth-band" aria-hidden="true"><span class="band-inner"><small><b>MR.</b> MARKET</small><span id="band-saludo">Bienvenido<br><em>de vuelta.</em></span></span></div>
-        <p class="eyebrow">COMENCEMOS</p>
-        <h2 id="titulo-formulario">Bienvenido de vuelta</h2>
-        <p id="descripcion-formulario" class="description">Ingresa tus datos para acceder a tu negocio.</p>
+      <div class="login-box">
+        <header class="pos-brand"><b>MR.</b> MARKET <span>PUNTO DE VENTA</span></header>
+        <h2 id="titulo-formulario">Comienza tu turno</h2>
+        <p id="descripcion-formulario" class="description">Selecciona tu rol e ingresa tu PIN de cuatro dígitos.</p>
+        <div class="role-picker">
+          <input type="hidden" id="role-select" />
+          <details class="role-dropdown" id="role-dropdown">
+            <summary><span id="role-label">Selecciona un rol</span><span class="role-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="role-options" aria-label="Roles disponibles">
+              <button type="button" data-role="admin" aria-pressed="false">Administrador</button>
+              <button type="button" data-role="inventario" aria-pressed="false">Almacén</button>
+              <button type="button" data-role="ventas" aria-pressed="false">Cajero</button>
+            </div>
+          </details>
+        </div>
         <form id="form-entrar">
-          <label for="email">Correo electrónico</label>
-          <input type="email" id="email" required autocomplete="username" placeholder="tu@correo.com" />
-          <label for="password">Contraseña</label>
-          <div class="password-field"><input type="password" id="password" required autocomplete="current-password" placeholder="Tu contraseña" /><button type="button" class="password-toggle" aria-controls="password" aria-pressed="false">Mostrar</button></div>
+          <p id="selected-employee" class="selected-employee" role="status">Selecciona un rol para continuar</p>
+          <label for="password">PIN de acceso</label>
+          <div class="pin-field">
+            <input type="password" id="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="pin-status" aria-label="PIN de cuatro dígitos" />
+            <div class="pin-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="numeric-access"><div class="number-pad" aria-label="Teclado numérico"><button type="button" data-key="1" aria-label="1">1</button><button type="button" data-key="2" aria-label="2">2</button><button type="button" data-key="3" aria-label="3">3</button><button type="button" data-key="4" aria-label="4">4</button><button type="button" data-key="5" aria-label="5">5</button><button type="button" data-key="6" aria-label="6">6</button><button type="button" data-key="7" aria-label="7">7</button><button type="button" data-key="8" aria-label="8">8</button><button type="button" data-key="9" aria-label="9">9</button><button type="button" data-key="BORRAR" aria-label="Borrar último carácter">BORRAR</button><button type="button" data-key="0" aria-label="0">0</button><button type="button" data-key="ENTER" aria-label="Ingresar" disabled>Ingresar</button></div></div>
           <p class="message error" id="error" role="alert" hidden></p>
-          <button type="submit" class="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+          <p id="pin-status" class="field-help" role="status">Introduce los cuatro dígitos de tu PIN.</p>
         </form>
-        <form id="form-registrar" hidden>
-          <label for="nombre">Nombre completo</label>
-          <input type="text" id="nombre" required autocomplete="name" maxlength="100" placeholder="Tu nombre y apellido" />
-          <label for="email-registro">Correo electrónico</label>
-          <input type="email" id="email-registro" required autocomplete="email" placeholder="tu@correo.com" />
-          <label for="password-registro">Contraseña</label>
-          <div class="password-field"><input type="password" id="password-registro" required minlength="6" autocomplete="new-password" aria-describedby="ayuda-password" placeholder="Crea una contraseña" /><button type="button" class="password-toggle" aria-controls="password-registro" aria-pressed="false">Mostrar</button></div>
-          <p id="ayuda-password" class="field-help">Usa al menos 6 caracteres.</p>
-          <p class="message error" id="error-registro" role="alert" hidden></p>
-          <button type="submit" class="submit">Crear cuenta <span aria-hidden="true">→</span></button>
-        </form>
-        <p id="estado-registro" class="message success" role="status" hidden></p>
-        <div class="login-footer"><button type="button" id="btn-cambiar-modo">¿No tienes cuenta? <strong>Regístrate</strong></button></div>
+        <footer class="login-note">MR. MARKET <span>·</span> Tu negocio, bajo control.</footer>
       </div>
     </section>
   </main>

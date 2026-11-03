@@ -21,14 +21,6 @@ export async function signIn(email, password) {
   return supabase.auth.signInWithPassword({ email, password })
 }
 
-export async function signUp(email, password, nombre) {
-  return supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { nombre } },
-  })
-}
-
 export async function signOut() {
   await supabase.auth.signOut()
   window.location.href = '/index.html'
