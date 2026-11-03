@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cuentas por pagar — ERP / DSS</title>
+  <title>Cuentas por pagar — MR. MARKET</title>
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/dashboard.css" />
+  <link rel="stylesheet" href="/src/modules.css" />
 </head>
-<body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">ERP / DSS</div>
+<body class="workspace-page module-page">
+  <div class="app dashboard-workspace">
+    <aside class="sidebar compact-sidebar">
+      <a class="rail-brand" href="/dashboard.html" title="MR. MARKET">M<span>•</span></a>
       <nav></nav>
     </aside>
-    <div class="main">
+    <div class="main center-panel">
       <header class="topbar">
-        <span id="usuario-email"></span>
+        <div class="module-heading"><p class="section-kicker">MR. MARKET / GESTIÓN DEL NEGOCIO</p><a href="/dashboard.html" class="back-dashboard">← Volver al dashboard</a></div>
+        <div class="module-user"><span class="user-dot" aria-hidden="true"></span><span id="usuario-email"></span></div>
         <button id="btn-cerrar-sesion">Cerrar sesión</button>
       </header>
       <div class="content">

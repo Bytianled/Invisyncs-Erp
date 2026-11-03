@@ -29,15 +29,24 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: 'desktop-ui',
+      transformIndexHtml: {
+        order: 'pre',
+        handler() {
+          return [{ tag: 'script', attrs: { type: 'module', src: '/src/desktop-ui.js' }, injectTo: 'head' }]
+        },
+      },
+    },
     VitePWA({
       // Inyecta automáticamente el <script> que registra el service
       // worker en cada página HTML — no hay que tocar index.html a mano.
-      injectRegister: 'auto',
+      injectRegister: process.env.ERP_DESKTOP === '1' ? false : 'auto',
       registerType: 'autoUpdate',
 
       // PRUEBA TEMPORAL: activa el ícono de "instalar" también durante
       // `npm run dev` (normalmente solo aparece en la versión final).
-      devOptions: { enabled: true },
+      devOptions: { enabled: process.env.ERP_DESKTOP !== '1' },
 
       manifest: {
         name: 'ERP / DSS',

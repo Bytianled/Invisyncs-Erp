@@ -10,12 +10,51 @@ import { supabase } from './lib/supabase'
 // fallaba, `new Chart` rompía el script entero y con él los botones
 // Día/Semana/Mes que se conectan más abajo.
 import Chart from 'chart.js/auto'
+import { listarFacturas } from './api/facturas'
+
+Chart.defaults.color = '#808895'
+Chart.defaults.borderColor = 'rgba(40, 49, 64, 0.07)'
+Chart.defaults.font.family = "Inter, 'Segoe UI', sans-serif"
+Chart.defaults.font.size = 10
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false
 
 const usuario = await requireSession()
 
 document.getElementById('usuario-email').textContent = usuario.email
 renderSidebar()
 wireLogout(signOut)
+
+const fechaActual = new Date()
+document.getElementById('fecha-dashboard').dateTime = fechaActual.toISOString()
+document.getElementById('fecha-dashboard').textContent = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', timeZone: 'America/Lima' }).format(fechaActual)
+
+async function cargarActividad() {
+  const contenedor = document.getElementById('actividad-reciente')
+  try {
+    const facturas = (await listarFacturas()).filter(f => f.estado !== 'anulada').slice(0, 3)
+    contenedor.replaceChildren()
+    if (!facturas.length) { contenedor.textContent = 'Todavía no hay ventas registradas.'; return }
+    for (const factura of facturas) {
+      const fila = document.createElement('a')
+      fila.className = 'activity-row'
+      fila.href = `/factura-ver.html?id=${encodeURIComponent(factura.id)}`
+      const detalle = document.createElement('div')
+      const numero = document.createElement('strong')
+      numero.textContent = factura.numero_factura
+      const fecha = document.createElement('small')
+      fecha.textContent = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'America/Lima' }).format(new Date(factura.fecha))
+      const monto = document.createElement('span')
+      monto.className = 'activity-amount'
+      monto.textContent = formatearMoneda(factura.total)
+      detalle.append(numero, fecha)
+      fila.append(detalle, monto)
+      contenedor.append(fila)
+    }
+  } catch {
+    contenedor.textContent = 'No se pudo cargar la actividad reciente.'
+  }
+}
+cargarActividad()
 
 // --- Asistente del Dashboard: consulta datos reales vía una Edge Function
 // (Gemini con "function calling" contra Supabase) — nunca inventa cifras.
@@ -68,6 +107,9 @@ const [ventas, pagar, stockBajo, estantesBajo] = await Promise.all([
 document.getElementById('kpi-ventas').textContent = formatearMoneda(ventas)
 document.getElementById('kpi-pagar').textContent = formatearMoneda(pagar)
 document.getElementById('kpi-stock-bajo').textContent = stockBajo.length
+document.getElementById('resumen-stock').textContent = `${stockBajo.length} productos con stock bajo`
+document.getElementById('resumen-estantes').textContent = `${estantesBajo.length} estantes por reponer`
+document.getElementById('resumen-pagar').textContent = `${formatearMoneda(pagar)} por pagar`
 
 if (stockBajo.length > 0) {
   document.getElementById('kpi-stock-card').classList.add('alerta')
@@ -104,9 +146,10 @@ let periodoVentas = 'mes'
 let periodoTop = 'mes'
 
 const chartVentas = new Chart(document.getElementById('grafico-ventas'), {
-  type: 'bar',
-  data: { labels: [], datasets: [{ label: 'Ventas', data: [], backgroundColor: '#2b4c7e' }] },
+  type: 'line',
+  data: { labels: [], datasets: [{ label: 'Ventas', data: [], borderColor: '#c3a025', backgroundColor: 'rgba(255, 220, 35, 0.15)', fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2, borderWidth: 2 }] },
   options: {
+    maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
       tooltip: { callbacks: { label: (ctx) => formatearMoneda(ctx.parsed.y) } },
@@ -117,8 +160,9 @@ const chartVentas = new Chart(document.getElementById('grafico-ventas'), {
 
 const chartTop = new Chart(document.getElementById('grafico-top'), {
   type: 'bar',
-  data: { labels: [], datasets: [{ label: 'Unidades vendidas', data: [], backgroundColor: '#3f6b4a' }] },
+  data: { labels: [], datasets: [{ label: 'Unidades vendidas', data: [], backgroundColor: '#7e91ac', borderRadius: 6, maxBarThickness: 22 }] },
   options: {
+    maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
   },
@@ -161,8 +205,9 @@ document.querySelectorAll('.metodo-tiles[data-grafico]').forEach((grupo) => {
     const tile = evento.target.closest('.metodo-tile')
     if (!tile) return
 
-    grupo.querySelectorAll('.metodo-tile').forEach((t) => t.classList.remove('seleccionado'))
+    grupo.querySelectorAll('.metodo-tile').forEach((t) => { t.classList.remove('seleccionado'); t.setAttribute('aria-pressed', 'false') })
     tile.classList.add('seleccionado')
+    tile.setAttribute('aria-pressed', 'true')
 
     if (grupo.dataset.grafico === 'ventas') {
       periodoVentas = tile.dataset.periodo
@@ -192,6 +237,7 @@ function programarRefresco() {
   temporizadorRefresco = setTimeout(async () => {
     const [ventasMes] = await Promise.all([ventasDelMes(), actualizarGraficoVentas(), actualizarGraficoTop()])
     document.getElementById('kpi-ventas').textContent = formatearMoneda(ventasMes)
+    cargarActividad()
   }, 600)
 }
 

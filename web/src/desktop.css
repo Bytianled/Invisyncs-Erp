@@ -1,0 +1,44 @@
+/* El alfa de estas capas permite ver el escritorio real en Electron. */
+html.native-desktop,
+html.native-desktop body,
+.native-desktop .app,
+.native-desktop .main,
+.native-desktop .content,
+.native-desktop .login-shell,
+.native-desktop .login-panel { background: transparent !important; }
+.native-desktop body { padding-top: 38px; color: #f5f7fb; }
+.native-desktop .app { min-height: calc(100vh - 38px); }
+.native-desktop .desktop-titlebar { position: fixed; inset: 0 0 auto; height: 38px; display: flex; align-items: center; justify-content: space-between; padding-left: 16px; background: rgba(30, 40, 56, .6); border-bottom: 1px solid #ffffff25; z-index: 100; -webkit-app-region: drag; app-region: drag; user-select: none; }
+.desktop-brand { font: 700 12px 'Segoe UI', sans-serif; letter-spacing: 1px; color: #fff; }
+.desktop-brand b { color: #ffdc23; }
+.desktop-controls { height: 100%; display: flex; -webkit-app-region: no-drag; app-region: no-drag; }
+.desktop-controls button { width: 46px; border: 0; border-radius: 0; background: transparent; color: #fff; font-size: 22px; padding: 0; }
+.desktop-controls button:hover { background: #ffffff20; box-shadow: none; transform: none; }
+.desktop-controls button:last-child:hover { background: #bd3545; }
+.desktop-controls button:focus-visible { outline: 2px solid #ffdc23; outline-offset: -3px; }
+.native-desktop .sidebar { background: rgba(30, 40, 56, .62); }
+.native-desktop .topbar { background: rgba(30, 40, 56, .3); }
+.native-desktop .content > h2 { color: #fff; text-shadow: 0 2px 8px #000b; }
+.native-desktop .card,
+.native-desktop .kpi-card,
+.native-desktop .panel-lateral,
+.native-desktop .categorias-lista-panel,
+.native-desktop .productos-panel,
+.native-desktop .linea-pago { background: rgba(35, 47, 65, .64); border: 1px solid #ffffff38; -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%); box-shadow: 0 12px 30px #0002; color: #f5f7fb; }
+.native-desktop .kpi-card.alerta { background: rgba(89, 72, 29, .65); border-color: #ffdc2370; }
+.native-desktop .kpi-card .valor { color: #fff; }
+.native-desktop .kpi-card .label,
+.native-desktop .grafico-vacio,
+.native-desktop .card > p,
+.native-desktop th,
+.native-desktop .form-grid label { color: #d7deea !important; }
+.native-desktop a { color: #ffdf4f; }
+.native-desktop th, .native-desktop td { border-bottom-color: #ffffff20; }
+.native-desktop .metodo-tile { background: #ffffff0f; color: #e6ecf5; }
+.native-desktop .metodo-tile.seleccionado { color: #ffdc23; border-color: #ffdc23; background: #ffdc2312; }
+.native-desktop .asistente-respuesta { background: #ffffff10; color: #fff; }
+
+.native-desktop .error { color: #ffbaba; }
+.native-desktop .login-shell { min-height: calc(100svh - 38px); }
+@media print { .desktop-titlebar { display: none !important; } .native-desktop body { padding-top: 0; background: #fff !important; color: #000; } }
+

@@ -3,106 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — ERP / DSS</title>
+  <title>Dashboard — MR. MARKET</title>
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/dashboard.css" />
 </head>
-<body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">ERP / DSS</div>
+<body class="workspace-page dashboard-page">
+  <div class="app dashboard-workspace">
+    <aside class="sidebar compact-sidebar" aria-label="Navegación principal">
+      <a class="rail-brand" href="/dashboard.html" title="MR. MARKET">M<span>•</span></a>
       <nav></nav>
+      <span class="rail-foot" title="MR. MARKET">MR.</span>
     </aside>
-    <div class="main">
-      <header class="topbar">
-        <span id="usuario-email"></span>
-        <button id="btn-cerrar-sesion">Cerrar sesión</button>
+    <main class="main center-panel">
+      <header class="topbar dashboard-header">
+        <div><p class="section-kicker">MR. MARKET / RESUMEN GENERAL</p><h1>Tu negocio, de un vistazo<span class="hello-dot">.</span></h1><p class="header-description">Todo lo que necesitas para empezar tu día.</p></div>
+        <a class="primary-action" href="/pos.html"><span aria-hidden="true">＋</span> Nueva venta</a>
       </header>
       <div class="content">
-        <h2>Dashboard</h2>
+        <section class="kpi-grid" aria-label="Indicadores del negocio">
+          <a href="/facturas.html" class="card kpi-card"><div class="metric-heading"><span class="label">Ventas del mes</span><span class="metric-icon yellow" aria-hidden="true">↗</span></div><span class="valor" id="kpi-ventas">—</span><span class="metric-caption">Ventas registradas este mes</span><div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></a>
+          <a href="/cuentas-pagar.html" class="card kpi-card"><div class="metric-heading"><span class="label">Cuentas por pagar</span><span class="metric-icon blue" aria-hidden="true">↗</span></div><span class="valor" id="kpi-pagar">—</span><span class="metric-caption">Saldo pendiente a proveedores</span><span class="metric-rule blue-rule" aria-hidden="true"></span></a>
+          <a href="/categorias.html" class="card kpi-card" id="kpi-stock-card"><div class="metric-heading"><span class="label">Stock bajo</span><span class="metric-icon pink" aria-hidden="true">!</span></div><span class="valor" id="kpi-stock-bajo">—</span><span class="metric-caption">Productos que necesitan atención</span><span class="metric-rule pink-rule" aria-hidden="true"></span></a>
+          <a href="/alertas-estante.html" class="card kpi-card" id="kpi-estante-card"><div class="metric-heading"><span class="label">Reposición</span><span class="metric-icon green" aria-hidden="true">↻</span></div><span class="valor" id="kpi-estante-bajo">—</span><span class="metric-caption">Estantes por reponer</span><span class="metric-rule green-rule" aria-hidden="true"></span></a>
+        </section>
 
-        <div class="card asistente-card">
-          <h3 style="margin-top:0">🤖 Asistente del Dashboard</h3>
-          <p style="color:#777; font-size:0.85rem; margin-top:-0.5rem">
-            Pregunta en español sobre tus datos actuales — ej. "¿qué productos tienen stock bajo?" o "¿cuánto vendí esta semana?"
-          </p>
-          <form id="form-asistente" style="display:flex; gap:0.5rem">
-            <input type="text" id="pregunta-asistente" placeholder="Escribe tu pregunta..." autocomplete="off" style="flex:1" />
-            <button type="submit" id="btn-preguntar">Preguntar</button>
-          </form>
-          <p class="asistente-respuesta" id="respuesta-asistente" hidden></p>
-          <p class="error" id="error-asistente" hidden></p>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="card kpi-card">
-            <span class="label">Ventas del mes</span>
-            <span class="valor" id="kpi-ventas">-</span>
-          </div>
-          <div class="card kpi-card">
-            <span class="label">Cuentas por pagar</span>
-            <span class="valor" id="kpi-pagar">-</span>
-          </div>
-          <div class="card kpi-card" id="kpi-stock-card">
-            <span class="label">Productos con stock bajo</span>
-            <span class="valor" id="kpi-stock-bajo">-</span>
-          </div>
-          <div class="card kpi-card" id="kpi-estante-card">
-            <span class="label">Estantes con alerta de reposición</span>
-            <span class="valor" id="kpi-estante-bajo">-</span>
-          </div>
-        </div>
-
-        <div class="dashboard-grid">
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem">
-              <h3 style="margin:0">Tendencia de ventas</h3>
-              <div class="metodo-tiles" style="gap:0.35rem" data-grafico="ventas">
-                <div class="metodo-tile" data-periodo="dia" style="padding:0.4rem 0.6rem">Día</div>
-                <div class="metodo-tile" data-periodo="semana" style="padding:0.4rem 0.6rem">Semana</div>
-                <div class="metodo-tile seleccionado" data-periodo="mes" style="padding:0.4rem 0.6rem">Mes</div>
-              </div>
-            </div>
-            <canvas id="grafico-ventas"></canvas>
-            <p class="grafico-vacio" id="vacio-ventas" hidden></p>
-          </div>
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem">
-              <h3 style="margin:0">Top 5 productos más vendidos</h3>
-              <div class="metodo-tiles" style="gap:0.35rem" data-grafico="top">
-                <div class="metodo-tile" data-periodo="dia" style="padding:0.4rem 0.6rem">Día</div>
-                <div class="metodo-tile" data-periodo="semana" style="padding:0.4rem 0.6rem">Semana</div>
-                <div class="metodo-tile seleccionado" data-periodo="mes" style="padding:0.4rem 0.6rem">Mes</div>
-              </div>
-            </div>
-            <canvas id="grafico-top"></canvas>
-            <p class="grafico-vacio" id="vacio-top" hidden></p>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Alertas de inventario (stock bajo)</h3>
-          <p id="mensaje-sin-alertas" hidden>No hay productos con stock bajo actualmente.</p>
-          <table id="tabla-stock-bajo">
-            <thead><tr><th>Código</th><th>Producto</th><th>Stock actual</th><th>Stock mínimo</th></tr></thead>
-            <tbody id="cuerpo-stock-bajo"></tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center">
-            <h3>Alertas de reposición de estantes</h3>
-            <a href="/alertas-estante.html">Ver lista completa para reponer →</a>
-          </div>
-          <p id="mensaje-sin-alertas-estante" hidden>Ningún estante necesita reposición por ahora.</p>
-          <table id="tabla-alertas-estante">
-            <thead><tr><th>Estante</th><th>Producto</th><th>Stock en estante</th><th>Mínimo</th></tr></thead>
-            <tbody id="cuerpo-alertas-estante"></tbody>
-          </table>
-        </div>
+        <section class="dashboard-grid" aria-label="Análisis de ventas">
+          <div class="card chart-card"><div class="card-heading"><div><p class="card-eyebrow">RENDIMIENTO</p><h2>Tendencia de ventas</h2></div><div class="metodo-tiles period-tabs" data-grafico="ventas" role="group" aria-label="Período de ventas"><button type="button" class="metodo-tile" data-periodo="dia" aria-pressed="false">Día</button><button type="button" class="metodo-tile" data-periodo="semana" aria-pressed="false">Semana</button><button type="button" class="metodo-tile seleccionado" data-periodo="mes" aria-pressed="true">Mes</button></div></div><div class="chart-wrap"><canvas id="grafico-ventas" role="img" aria-label="Ventas agrupadas por período"></canvas></div><p class="grafico-vacio" id="vacio-ventas" hidden></p></div>
+          <div class="card chart-card"><div class="card-heading"><div><p class="card-eyebrow">TUS FAVORITOS</p><h2>Productos más vendidos</h2></div></div><div class="metodo-tiles period-tabs top-periods" data-grafico="top" role="group" aria-label="Período del ranking"><button type="button" class="metodo-tile" data-periodo="dia" aria-pressed="false">Día</button><button type="button" class="metodo-tile" data-periodo="semana" aria-pressed="false">Semana</button><button type="button" class="metodo-tile seleccionado" data-periodo="mes" aria-pressed="true">Mes</button></div><div class="chart-wrap top-chart"><canvas id="grafico-top" role="img" aria-label="Cinco productos con más unidades vendidas"></canvas></div><p class="grafico-vacio" id="vacio-top" hidden></p></div>
+        </section>
+        <section class="quick-section" aria-label="Accesos rápidos"><div class="section-heading"><h2>Continúa tu día</h2><span>Accesos rápidos</span></div><div class="quick-grid"><a class="quick-card" href="/recepcion-mercancia.html"><span class="quick-icon" aria-hidden="true">↓</span><div><strong>Recibir mercancía</strong><span>Registra lo que llega a tu almacén</span></div><span aria-hidden="true">↗</span></a><a class="quick-card featured" href="/pos.html"><span class="quick-icon" aria-hidden="true">＋</span><div><strong>Punto de venta</strong><span>Todo listo para tu próxima venta</span></div><span aria-hidden="true">↗</span></a><a class="quick-card" href="/ordenes.html"><span class="quick-icon" aria-hidden="true">≡</span><div><strong>Órdenes de compra</strong><span>Organiza tus próximos pedidos</span></div><span aria-hidden="true">↗</span></a></div></section>
+        <section class="inventory-section"><div class="section-heading"><h2>Cuida tu inventario</h2><a href="/movimientos.html">Ver movimientos ↗</a></div><div class="inventory-grid"><div class="card inventory-card"><h3>Productos con stock bajo</h3><p id="mensaje-sin-alertas" hidden>Todo en orden. No hay productos con stock bajo.</p><div class="table-scroll"><table id="tabla-stock-bajo"><thead><tr><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead><tbody id="cuerpo-stock-bajo"></tbody></table></div></div><div class="card inventory-card"><h3>Estantes por reponer</h3><p id="mensaje-sin-alertas-estante" hidden>Todo en orden. Ningún estante necesita reposición.</p><div class="table-scroll"><table id="tabla-alertas-estante"><thead><tr><th>Estante</th><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead><tbody id="cuerpo-alertas-estante"></tbody></table></div></div></div></section>
+        <section class="card asistente-card"><div class="assistant-heading"><span class="assistant-mark" aria-hidden="true">✦</span><div><h2>Una pregunta, una mejor decisión</h2><p>Consulta a tu asistente sobre ventas, productos e inventario.</p></div><span class="ai-label">ASISTENTE IA</span></div><form id="form-asistente"><label class="sr-only" for="pregunta-asistente">Pregunta al asistente</label><input type="text" id="pregunta-asistente" placeholder="¿Qué productos necesitan reposición?" autocomplete="off" /><button type="submit" id="btn-preguntar">Preguntar</button></form><p class="asistente-respuesta" id="respuesta-asistente" hidden></p><p class="error" id="error-asistente" role="alert" hidden></p></section>
+        <footer class="dashboard-footer">MR. MARKET <span>Un espacio para cada decisión.</span></footer>
       </div>
-    </div>
+    </main>
+    <aside class="insights-panel" aria-label="Tu sesión y actividad">
+      <div class="profile-summary"><span class="profile-avatar" aria-hidden="true">M</span><div><strong>Mi espacio de trabajo</strong><span id="usuario-email"></span></div></div>
+      <div class="today-block"><p class="section-kicker">HOY EN TU NEGOCIO</p><time id="fecha-dashboard"></time><span class="today-note">Cada detalle cuenta.</span></div>
+      <section class="attention-section"><h2><span class="yellow-dot" aria-hidden="true"></span>En tu radar</h2><a href="/categorias.html" class="attention-item"><span class="attention-symbol pink" aria-hidden="true">!</span><div><strong>Inventario</strong><span id="resumen-stock">Cargando productos…</span></div><span aria-hidden="true">↗</span></a><a href="/alertas-estante.html" class="attention-item"><span class="attention-symbol green" aria-hidden="true">↻</span><div><strong>Reposición</strong><span id="resumen-estantes">Cargando estantes…</span></div><span aria-hidden="true">↗</span></a><a href="/cuentas-pagar.html" class="attention-item"><span class="attention-symbol blue" aria-hidden="true">↗</span><div><strong>Proveedores</strong><span id="resumen-pagar">Cargando saldo…</span></div><span aria-hidden="true">↗</span></a></section>
+      <section class="activity-section"><div class="section-heading"><h2>Últimas ventas</h2><a href="/facturas.html" aria-label="Ver todas las ventas">↗</a></div><div id="actividad-reciente"><p class="rail-muted">Cargando actividad…</p></div></section>
+      <div class="insight-note"><span aria-hidden="true">✦</span><p>Un inventario al día es el comienzo de una buena venta.</p></div>
+      <button type="button" id="btn-cerrar-sesion" class="logout-button">Cerrar sesión <span aria-hidden="true">↗</span></button>
+    </aside>
   </div>
-
   <script type="module" src="/src/dashboard.js"></script>
 </body>
 </html>

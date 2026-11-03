@@ -8,7 +8,7 @@ Ver la ficha técnica completa (arquitectura, módulos, hoja de ruta) en el docu
 
 ```
 supabase/   → esquema de la base de datos (SQL)
-web/        → app web del ERP/DSS (Vue 3 + Vite)
+web/        → app web del ERP/DSS (HTML, CSS y JavaScript + Vite)
 ```
 
 ## Cómo levantar el proyecto
@@ -26,6 +26,13 @@ web/        → app web del ERP/DSS (Vue 3 + Vite)
    ```
 
 ## Estado actual
+
+### Acceso con Supabase
+
+El software requiere una cuenta real y las variables de Supabase configuradas
+en `web/.env`. Inicia sesión con el correo y la contraseña de tu cuenta del
+sistema; la contraseña administrativa de PostgreSQL no sirve para este login.
+Los módulos consultan y guardan datos en el proyecto configurado.
 
 Fase 1 en curso: esquema de base de datos + módulos centrales (inventario, ventas, compras, contabilidad).
 

@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "desktop": "node desktop/run.mjs",
+    "desktop:acrylic": "node desktop/run.mjs --material=acrylic",
+    "desktop:mica": "node desktop/run.mjs --material=mica",
+    "desktop:vibrancy": "node desktop/run.mjs --material=vibrancy",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -13,6 +17,7 @@
     "chart.js": "^4.5.1"
   },
   "devDependencies": {
+    "electron": "^44.6.0",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^1.3.0"
   }

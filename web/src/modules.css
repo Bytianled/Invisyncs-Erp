@@ -1,0 +1,87 @@
+/* Superficies compartidas de los módulos de gestión. */
+.module-page .dashboard-workspace { grid-template-columns:68px minmax(0,1fr); max-width:1560px; }
+.module-page .topbar { padding:24px 28px; border:0; background:transparent; backdrop-filter:none; gap:18px; flex-wrap:wrap; }
+.module-page .module-heading { margin-right:auto; }
+.module-page .back-dashboard { font-size:12px; color:#e2e5ed; text-decoration:none; }
+.module-page .module-user { display:flex; align-items:center; gap:8px; }
+.module-page .user-dot { width:7px; height:7px; background:#ffdc23; border-radius:50%; }
+.module-page #usuario-email { margin:0; max-width:240px; }
+.module-page #btn-cerrar-sesion { background:#ffffff0b; border:1px solid #ffffff25; color:#f5f6f9; font-size:11px; border-radius:10px; padding:10px 14px; }
+.module-page .content { padding:6px 28px 32px; overflow-wrap:anywhere; }
+.module-page .content>h2,.module-page .content>div>h2 { font-size:25px; margin:0 0 24px; letter-spacing:-.7px; font-weight:600; }
+.module-page .content>h3 { margin:24px 0 14px; font-size:14px; }
+.module-page .content>p { font-size:12px; line-height:1.7; color:#c8cdd6!important; }
+.module-page .content a { color:#ffdf59; }
+.module-page .content>p.error { color:#ffb5ba!important; }
+.module-page button { background:#ffdc23; color:#303644; font-weight:600; font-size:12px; padding:11px 16px; border-radius:10px; }
+.module-page button:hover { box-shadow:0 4px 12px #0001; transform:translateY(-1px); }
+.module-page button.secundario { background:#e9edf4; color:#4a5770; }
+.module-page .content>button.secundario { background:#ffffff15; color:#e2e8f2; }
+.module-page .content>.form-grid,.module-page .content>form:not(.form-grid) { background:rgba(255,255,255,.96); border:1px solid #ffffff90; border-radius:18px; padding:24px; color:#303a4c; margin-bottom:24px; max-width:100%; }
+.module-page .form-grid { gap:18px; }
+.module-page .form-grid label,.module-page .modal-box label { font-size:11px; font-weight:600; color:#697488!important; display:flex; flex-direction:column; gap:8px; min-width:0; }
+.module-page input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),.module-page select,.module-page textarea { min-width:0; max-width:100%; min-height:40px; padding:10px 12px; background:#f1f3f7; border:1px solid #dce1ea; border-radius:9px; color:#303b4e; font:inherit; font-size:12px; outline:none; }
+.module-page input:focus,.module-page select:focus,.module-page textarea:focus { border-color:#a58a19!important; box-shadow:0 0 0 3px #ffdc232a; }
+.module-page input[type="checkbox"],.module-page input[type="radio"] { accent-color:#b49100; }
+.module-page .form-grid .full { min-width:0; }
+.module-page .content>label { display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:12px; }
+.module-page table { width:100%; font-size:12px; margin:20px 0 0; background:#f9fafc; color:#303a4c; border-radius:15px; overflow:hidden; border-collapse:separate; border-spacing:0; }
+.module-page th { background:#edf0f5; color:#6a7486!important; font-size:10px; font-weight:600; }
+.module-page th,.module-page td { padding:13px 14px; vertical-align:middle; border-bottom:1px solid #e4e8ef; }
+.module-page tr:hover td { background:#f0f3f9; }
+.module-page table a { color:#526d96; font-weight:600; }
+.module-page table button { padding:7px 10px; font-size:10px; }
+.module-page .table-surface { overflow-x:auto; min-width:0; max-width:100%; border-radius:15px; margin-top:20px; }
+.module-page .table-surface table { margin:0; }
+.module-page .card { color:#303a4c; }
+.module-page .card a { color:#526d96; }
+.module-page .categorias-lista-panel,.module-page .productos-panel,.module-page .panel-lateral,.module-page .mapa-tienda,.module-page .linea-pago { background:rgba(255,255,255,.96); color:#303a4c; border:1px solid #ffffffb0; box-shadow:0 5px 15px #0001; border-radius:18px; }
+.module-page .categorias-split { gap:18px; flex-wrap:nowrap; }
+.module-page .categorias-lista-panel { width:260px; padding:18px; }
+.module-page .categorias-lista-panel input { margin-bottom:0; }
+.module-page .categorias-lista-panel #btn-nueva-categoria { width:auto; margin-bottom:0; padding:10px 13px; }
+.module-page .categoria-fila { background:#edf0f5; font-size:12px; border-radius:10px; padding:13px 10px; }
+.module-page .categoria-fila.seleccionada { background:#fff5bf; box-shadow:none; }
+.module-page .productos-panel { padding:22px; overflow:hidden; }
+.module-page .productos-panel h3 { font-size:18px; }
+.module-page .mapa-wrap { gap:20px; }
+.module-page .mapa-tienda { max-width:100%; padding:20px; background:rgba(235,239,247,.93); }
+.module-page .celda { background:#ffffff50; border:1px dashed #a2aec05c; }
+.module-page .mueble-g { background:linear-gradient(140deg,#768aa7,#465a77); }
+.module-page .mueble-r { background:linear-gradient(140deg,#9bd4d5,#438a9a); }
+.module-page .mueble.seleccionado { box-shadow:0 0 0 3px #d6b328; }
+.module-page .panel-lateral { max-width:100%; }
+.module-page .metodo-tile { background:#e9edf4; color:#59687e; border:1px solid transparent; font-size:12px; }
+.module-page .metodo-tile.seleccionado { background:#fff4b1; border-color:#d1ac20; color:#69571c; box-shadow:none; }
+.module-page .barra-edicion { flex-wrap:wrap; }
+.module-page .barra-edicion .ayuda { color:#c9cfda; }
+.module-page .overlay { background:#15223780; padding:20px; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); z-index:80; overflow-y:auto; }
+.module-page .modal-box { background:#f8f9fc; color:#303a4c; border:1px solid #fff; border-radius:22px; padding:28px; max-width:min(94vw,900px); max-height:calc(100svh - 40px); overflow:auto; }
+.module-page .modal-box h3 { margin-top:0; font-size:19px; }
+.module-page .modal-box .cerrar,.module-page .panel-lateral .cerrar { color:#63728a; background:#e9edf4; padding:0; }
+.module-page .modal-box .error,.module-page .form-grid .error,.module-page .card .error { color:#ad3447; }
+.module-page .recibo-termico { color:#111; max-width:100%; }
+.module-page .recibo-acciones { flex-wrap:wrap; }
+.module-page #contenido>.recibo-acciones a { color:#ffdf59; }
+.module-page .campos-nueva-categoria { flex-wrap:wrap; }
+.module-page .linea-pago .monto-pago { max-width:100%; }
+.module-page .metodo-tiles { flex-wrap:wrap; }
+html.native-desktop body.module-page .main { background:rgba(36,39,48,.72)!important; }
+html.native-desktop body.module-page .panel-lateral,html.native-desktop body.module-page .categorias-lista-panel,html.native-desktop body.module-page .productos-panel,html.native-desktop body.module-page .linea-pago { background:rgba(255,255,255,.96); color:#303a4c; }
+@media(max-width:1100px) { .module-page .categorias-split { flex-wrap:wrap; }.module-page .categorias-lista-panel { width:100%; max-height:260px; }.module-page .productos-panel { flex-basis:100%; }.module-page .mapa-wrap { flex-direction:column; }.module-page .panel-lateral { width:100%; } }
+@media(max-width:800px) { .module-page .dashboard-workspace { grid-template-columns:60px minmax(0,1fr); }.module-page .form-grid { grid-template-columns:1fr; }.module-page table { display:table; }.module-page th,.module-page td { white-space:nowrap; }.module-page .table-surface { overflow-x:auto; }.module-page .content { padding:4px 18px 24px; }.module-page .topbar { padding:22px 18px; } }
+@media(max-width:600px) { .module-page .dashboard-workspace { display:flex; }.module-page .topbar { gap:12px; padding:20px 16px; }.module-page .module-heading { flex-basis:100%; }.module-page .module-user { margin-right:auto; }.module-page .content { padding:0 14px 24px; }.module-page .content>h2,.module-page .content>div>h2 { font-size:22px; }.module-page .content>.form-grid,.module-page .content>form:not(.form-grid) { padding:18px; }.module-page .content>.card { flex-wrap:wrap; gap:12px; }.module-page .modal-box { padding:22px 18px; }.module-page .productos-panel { padding:16px; }.module-page #usuario-email { max-width:165px; }.module-page .recibo-acciones { width:100%; } }
+@media print {
+ body.workspace-page { background:#fff!important; color:#000!important; }
+ .workspace-page .compact-sidebar,.workspace-page .topbar { display:none!important; }
+ .workspace-page .dashboard-workspace { display:block; padding:0; }
+ html.native-desktop body.workspace-page .main,.workspace-page .center-panel { background:#fff!important; color:#000!important; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; min-height:0; }
+ .module-page .content { padding:0; }
+ .module-page .table-surface { overflow:visible; }
+ .module-page .recibo-termico { width:100%; box-shadow:none; border-radius:0; }
+ .module-page table,.module-page th,.module-page td { color:#000!important; background:#fff!important; }
+}
+.module-page .modal-box h3 { padding-right:32px; }
+.module-page .desktop-controls button { background:transparent; color:#fff; border-radius:0; padding:0; font-size:22px; }
+.module-page .desktop-controls button:last-child:hover { background:#bd3545; }
+@media(max-width:600px) { .module-page .modal-box { width:calc(100vw - 40px)!important; } }

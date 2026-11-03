@@ -39,6 +39,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brand-slate); o
 .login-footer button { background: none; border: none; color: var(--muted); font-size: 13px; padding: 8px 0; }
 .login-footer strong { color: var(--text); text-decoration: underline; text-decoration-color: #a38600; text-underline-offset: 3px; font-weight: 600; }
 .access-note { text-align: center; color: var(--muted); font-size: 11px; margin-top: 32px; }
+
+
+
+
 .message { padding: 12px 14px; border-radius: 8px; line-height: 1.6; font-size: 13px; overflow-wrap: anywhere; }
 .error { background: #a1333310; border: 1px solid #a1333335; color: #942c2c; }
 .success { background: #edf3fb; border: 1px solid #a7b9d3; color: #354d6b; }
