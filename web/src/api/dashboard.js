@@ -55,14 +55,16 @@ export async function tendenciaVentas(periodo = 'mes') {
 
 function inicioDePeriodo(periodo) {
   const inicio = new Date()
-  if (periodo === 'dia') {
-    inicio.setHours(0, 0, 0, 0)
+  inicio.setHours(0, 0, 0, 0)
+  if (periodo === 'semana') {
+    inicio.setDate(inicio.getDate() - 6) // últimos 7 días
     return inicio
   }
-  if (periodo === 'semana') return inicioDeSemana(inicio)
-  inicio.setDate(1)
-  inicio.setHours(0, 0, 0, 0)
-  return inicio
+  if (periodo === 'mes') {
+    inicio.setDate(inicio.getDate() - 29) // últimos 30 días
+    return inicio
+  }
+  return inicio // 'dia': hoy desde las 00:00
 }
 
 // periodo: 'dia' | 'semana' | 'mes' — "hoy", "esta semana" o "este mes".
