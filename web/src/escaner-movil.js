@@ -137,14 +137,19 @@ async function iniciarCamara(cameraIdOrConfig) {
   const scanner = crearInstanciaHtml5Qrcode('movil-reader-viewport')
   scannerActivo = scanner
 
+  const videoConstraints = typeof cameraIdOrConfig === 'string'
+    ? { deviceId: { exact: cameraIdOrConfig }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    : { ...cameraIdOrConfig, width: { ideal: 1280 }, height: { ideal: 720 } }
+
   try {
     await scanner.start(
       cameraIdOrConfig,
       {
-        fps: 12,
+        fps: 15,
+        videoConstraints,
         qrbox: (ancho, alto) => ({
-          width: Math.max(180, Math.floor(ancho * 0.85)),
-          height: Math.max(100, Math.floor(Math.min(alto * 0.48, 165))),
+          width: Math.max(220, Math.floor(ancho * 0.9)),
+          height: Math.max(100, Math.floor(Math.min(alto * 0.42, 150))),
         }),
       },
       (decodedText) => { enviarCodigo(decodedText) },
