@@ -23,7 +23,7 @@ async function cargar() {
       <td>${badgeEstadoFactura(f.estado)}</td>
       <td>
         <a href="/factura-ver.html?id=${f.id}">Ver</a>
-        ${f.estado !== 'anulada' ? `<button type="button" data-accion="anular" data-id="${f.id}">Anular</button>` : ''}
+        ${usuario.rol === 'admin' && f.estado !== 'anulada' ? `<button type="button" data-accion="anular" data-id="${f.id}">Anular</button>` : ''}
       </td>
     </tr>
   `).join('')

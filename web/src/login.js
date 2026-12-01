@@ -1,5 +1,7 @@
 import './login-accounts'
 import { signInWithPin } from './lib/pin-auth'
+import { homeParaRol, rutaPermitidaParaRol } from './lib/roles'
+import { obtenerPerfilUsuario } from './auth'
 
 const form = document.getElementById('form-entrar')
 const pin = document.getElementById('password')
@@ -29,7 +31,10 @@ form.addEventListener('submit', async event => {
   update()
   try {
     await signInWithPin(selectedRole, value)
-    window.location.assign(destinoPostLogin)
+    const destino = rawNext && rutaPermitidaParaRol(selectedRole, rawNext.split('?')[0])
+      ? rawNext
+      : homeParaRol(selectedRole)
+    window.location.assign(destino)
   } catch (failure) {
     error.textContent = failure.message
     error.hidden = false
@@ -46,5 +51,13 @@ form.addEventListener('submit', async event => {
 update()
 import('./lib/supabase').then(async ({ supabase }) => {
   const { data: { user }, error } = await supabase.auth.getUser()
-  if (user && !error) window.location.replace(destinoPostLogin)
+  if (user && !error) {
+    const perfil = await obtenerPerfilUsuario(user.id)
+    if (perfil) {
+      const destino = rawNext && rutaPermitidaParaRol(perfil.rol, rawNext.split('?')[0])
+        ? rawNext
+        : homeParaRol(perfil.rol)
+      window.location.replace(destino)
+    }
+  }
 }).catch(() => {})

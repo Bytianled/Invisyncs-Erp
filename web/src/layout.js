@@ -1,3 +1,6 @@
+import { obtenerPerfilActual } from './auth'
+import { homeParaRol, NOMBRE_ROL, rutaPermitidaParaRol } from './lib/roles'
+
 // Lista única de páginas del menú. Agregar una página nueva al
 // sistema ahora significa agregar una línea aquí, no editar 11 archivos HTML.
 
@@ -38,10 +41,32 @@ export function renderSidebar() {
   const nav = document.querySelector('.sidebar nav')
   if (!nav) return
 
+  const perfil = obtenerPerfilActual()
+  const rol = perfil?.rol ?? 'admin'
+  const home = homeParaRol(rol)
+
+  const railBrand = document.querySelector('.rail-brand')
+  if (railBrand) railBrand.setAttribute('href', home)
+
+  const backLink = document.querySelector('.back-dashboard')
+  if (backLink) {
+    backLink.setAttribute('href', home)
+    if (rol === 'ventas') backLink.textContent = '← Ir a Punto de venta'
+    else if (rol === 'inventario') backLink.textContent = '← Ir a Recepción'
+  }
+
+  const emailEl = document.getElementById('usuario-email')
+  if (emailEl && perfil?.rol) {
+    emailEl.title = emailEl.textContent
+    emailEl.textContent = NOMBRE_ROL[perfil.rol] ?? perfil.nombre ?? emailEl.textContent
+  }
+
   let html = ''
   let grupoActual = null
   const paginaActual = ({ '/factura-ver.html': '/facturas.html', '/nueva-factura.html': '/facturas.html', '/orden-ver.html': '/ordenes.html', '/nueva-orden.html': '/ordenes.html', '/registrar-pago.html': '/cuentas-pagar.html' })[window.location.pathname] ?? window.location.pathname
-  for (const [index, p] of PAGINAS.entries()) {
+  const paginasVisibles = PAGINAS.filter((p) => rutaPermitidaParaRol(rol, p.href))
+  for (const p of paginasVisibles) {
+    const index = PAGINAS.indexOf(p)
     if (p.grupo && p.grupo !== grupoActual) {
       html += `<div class="grupo">${p.grupo}</div>`
       grupoActual = p.grupo

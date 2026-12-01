@@ -10,6 +10,9 @@ renderSidebar()
 wireLogout(signOut)
 
 const tablaEl = document.getElementById('tabla-ordenes')
+if (usuario.rol !== 'admin') {
+  document.querySelector('a[href="/nueva-orden.html"]')?.setAttribute('hidden', '')
+}
 
 async function cargar() {
   const ordenes = await listarOrdenes()
@@ -22,7 +25,7 @@ async function cargar() {
       <td>${o.estado}</td>
       <td>
         <a href="/orden-ver.html?id=${o.id}">Ver</a>
-        ${o.estado === 'pendiente' ? `<button type="button" data-accion="anular" data-id="${o.id}">Anular</button>` : ''}
+        ${usuario.rol === 'admin' && o.estado === 'pendiente' ? `<button type="button" data-accion="anular" data-id="${o.id}">Anular</button>` : ''}
       </td>
     </tr>
   `).join('')
