@@ -4,6 +4,8 @@ import { supabase } from './lib/supabase'
 import {
   crearInstanciaHtml5Qrcode,
   emitirFeedbackEscaneo,
+  escanearArchivoConZBar,
+  iniciarZBarEnVideo,
   traducirErrorCamara,
 } from './lib/barcode-scanner'
 
@@ -23,6 +25,7 @@ const listaEnviosEl = document.getElementById('lista-envios')
 let canal = null
 let pcConectada = false
 let scannerActivo = null
+let detenerZBar = null
 let ultimoCodigo = ''
 let ultimoTiempo = 0
 let historialVacio = true
@@ -126,6 +129,10 @@ async function iniciarCamara(cameraIdOrConfig) {
   errorEl.hidden = true
   btnLinternaEl.hidden = true
 
+  if (detenerZBar) {
+    detenerZBar()
+    detenerZBar = null
+  }
   if (scannerActivo) {
     try {
       if (scannerActivo.isScanning) await scannerActivo.stop()
@@ -156,6 +163,7 @@ async function iniciarCamara(cameraIdOrConfig) {
       () => {}
     )
     laserEl.hidden = false
+    detenerZBar = iniciarZBarEnVideo('movil-reader-viewport', enviarCodigo)
 
     try {
       const torch = scanner.getRunningTrackCameraCapabilities()?.torchFeature?.()
@@ -198,9 +206,12 @@ inputFotoEl.addEventListener('change', async () => {
   if (!archivo) return
   errorEl.hidden = true
   try {
-    const lectorFoto = crearInstanciaHtml5Qrcode('movil-reader-file-temp')
-    const codigo = await lectorFoto.scanFile(archivo, false)
-    lectorFoto.clear()
+    let codigo = await escanearArchivoConZBar(archivo).catch(() => null)
+    if (!codigo) {
+      const lectorFoto = crearInstanciaHtml5Qrcode('movil-reader-file-temp')
+      codigo = await lectorFoto.scanFile(archivo, false)
+      lectorFoto.clear()
+    }
     await enviarCodigo(codigo)
   } catch {
     errorEl.textContent = 'No se detectó un código de barras claro en la foto.'

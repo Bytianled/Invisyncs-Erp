@@ -1,4 +1,5 @@
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode'
+import { scanImageData } from '@undecaf/zbar-wasm'
 import { supabase } from './supabase'
 import '../scanner.css'
 
@@ -51,6 +52,57 @@ export function crearInstanciaHtml5Qrcode(elementId) {
   })
 }
 
+export function iniciarZBarEnVideo(viewportId, onCode) {
+  let activo = true
+  let ocupado = false
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+
+  const timer = setInterval(async () => {
+    if (!activo || ocupado || !ctx) return
+    const video = document.querySelector(`#${viewportId} video`)
+    if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return
+
+    ocupado = true
+    try {
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      const simbolos = await scanImageData(imageData)
+      if (activo && simbolos.length > 0) {
+        const texto = simbolos[0].decode()?.trim()
+        if (texto) onCode(texto)
+      }
+    } catch { /* ignorar frame si falla */ } finally {
+      ocupado = false
+    }
+  }, 140)
+
+  return () => {
+    activo = false
+    clearInterval(timer)
+  }
+}
+
+export async function escanearArchivoConZBar(archivo) {
+  const bitmap = await createImageBitmap(archivo)
+  try {
+    const canvas = document.createElement('canvas')
+    const maxDim = 1600
+    const escala = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height))
+    canvas.width = Math.round(bitmap.width * escala)
+    canvas.height = Math.round(bitmap.height * escala)
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const simbolos = await scanImageData(imageData)
+    return simbolos[0]?.decode()?.trim() || null
+  } finally {
+    bitmap.close?.()
+  }
+}
+
 export function traducirErrorCamara(error) {
   if (!window.isSecureContext) {
     return 'El navegador bloqueó la cámara porque la conexión no es HTTPS. En Vercel (https://) o localhost funcionará directo; mientras tanto puedes usar «Leer desde foto».'
@@ -71,6 +123,7 @@ export function traducirErrorCamara(error) {
 // --- Modal reutilizable de escaneo por cámara ---
 let modalDom = null
 let instanciaActiva = null
+let detenerZBarActivo = null
 let cerrandoInstancia = false
 
 function asegurarModalScanner() {
@@ -131,6 +184,10 @@ function asegurarModalScanner() {
 }
 
 async function detenerInstanciaActiva() {
+  if (detenerZBarActivo) {
+    detenerZBarActivo()
+    detenerZBarActivo = null
+  }
   if (!instanciaActiva || cerrandoInstancia) return
   cerrandoInstancia = true
   try {
@@ -259,6 +316,7 @@ export async function abrirEscanerCamara({
         () => { /* frame sin código: normal mientras enfoca */ }
       )
       ui.laser.hidden = false
+      detenerZBarActivo = iniciarZBarEnVideo('scanner-reader-viewport', procesarLectura)
 
       try {
         const torch = scanner.getRunningTrackCameraCapabilities()?.torchFeature?.()
@@ -293,9 +351,12 @@ export async function abrirEscanerCamara({
     if (!archivo) return
     ui.error.hidden = true
     try {
-      const lectorFoto = crearInstanciaHtml5Qrcode('scanner-reader-file-temp')
-      const codigo = await lectorFoto.scanFile(archivo, false)
-      lectorFoto.clear()
+      let codigo = await escanearArchivoConZBar(archivo).catch(() => null)
+      if (!codigo) {
+        const lectorFoto = crearInstanciaHtml5Qrcode('scanner-reader-file-temp')
+        codigo = await lectorFoto.scanFile(archivo, false)
+        lectorFoto.clear()
+      }
       await procesarLectura(codigo)
     } catch {
       ui.error.textContent = 'No se encontró un código de barras nítido en la foto. Acércate un poco más e intenta con buena luz.'
