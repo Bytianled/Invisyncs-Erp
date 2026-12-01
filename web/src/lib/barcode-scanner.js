@@ -140,6 +140,9 @@ function asegurarModalScanner() {
       <h3 id="scanner-modal-titulo">Escanear código de barras</h3>
       <p class="scanner-subtitulo" id="scanner-modal-subtitulo">Apunta la cámara al código de barras del producto.</p>
 
+      <div class="scanner-feedback" id="scanner-feedback" role="status" hidden style="margin-top:0; margin-bottom:0.75rem"></div>
+      <p class="error" id="scanner-error" role="alert" hidden style="margin-top:0; margin-bottom:0.75rem"></p>
+
       <div class="scanner-viewport-wrap">
         <div id="scanner-reader-viewport" class="scanner-viewport"></div>
         <div class="scanner-laser" id="scanner-laser" hidden></div>
@@ -155,9 +158,6 @@ function asegurarModalScanner() {
           <input type="file" id="scanner-input-foto" accept="image/*" capture="environment" hidden />
         </label>
       </div>
-
-      <div class="scanner-feedback" id="scanner-feedback" role="status" hidden></div>
-      <p class="error" id="scanner-error" role="alert" hidden></p>
 
       <div style="margin-top: 1rem; display: flex; justify-content: flex-end">
         <button type="button" class="secundario" id="scanner-btn-listo">Cerrar</button>
