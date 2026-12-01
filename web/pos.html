@@ -28,10 +28,17 @@
           <button type="button" class="secundario" id="btn-cambiar-cliente">Cambiar cliente</button>
         </div>
 
-        <form id="form-scan" class="form-grid" style="max-width: 420px; margin-bottom: 1.5rem">
+        <form id="form-scan" class="form-grid" style="max-width: 680px; margin-bottom: 1.5rem">
           <label class="full">Escanear o escribir código de producto
-            <input type="text" id="codigo-scan" autocomplete="off" autofocus />
+            <div class="scan-input-row">
+              <input type="text" id="codigo-scan" placeholder="Escanea, usa la cámara o escribe el código" autocomplete="off" autofocus />
+              <div class="scan-actions-inline">
+                <button type="button" class="btn-scan-camara" id="btn-escanear-camara">📷 Cámara</button>
+                <button type="button" class="secundario btn-scan-remoto" id="btn-vincular-celular">📱 Usar celular como lector</button>
+              </div>
+            </div>
           </label>
+          <div class="full scan-remote-banner" id="banner-lector-remoto" hidden></div>
           <p class="error full" id="error-scan" hidden></p>
         </form>
 

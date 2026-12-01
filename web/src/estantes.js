@@ -8,6 +8,7 @@ import {
   listarHistorialPorMueble, registrarReposicionEstante,
 } from './api/estantes'
 import { buscarProductoPorCodigo } from './api/productos'
+import { abrirEscanerCamara } from './lib/barcode-scanner'
 
 const usuario = await requireSession()
 
@@ -332,13 +333,29 @@ function cerrarModalAsignar() { modalAsignarEl.hidden = true }
 document.getElementById('btn-cerrar-modal-asignar').addEventListener('click', cerrarModalAsignar)
 modalAsignarEl.addEventListener('click', (evento) => { if (evento.target === modalAsignarEl) cerrarModalAsignar() })
 
-document.getElementById('asignar-codigo').addEventListener('blur', async (evento) => {
-  const codigo = evento.target.value.trim()
+async function buscarProductoAsignar(codigoCrudo) {
+  const codigo = String(codigoCrudo || '').trim()
   if (!codigo) { asignarResultadoEl.textContent = ''; productoEncontrado = null; return }
   productoEncontrado = await buscarProductoPorCodigo(codigo)
   asignarResultadoEl.textContent = productoEncontrado
     ? `✅ ${productoEncontrado.codigo} - ${productoEncontrado.nombre}`
     : '⚠️ No se encontró ningún producto con ese código.'
+}
+
+document.getElementById('asignar-codigo').addEventListener('blur', (evento) => {
+  buscarProductoAsignar(evento.target.value)
+})
+
+document.getElementById('btn-escanear-asignar').addEventListener('click', () => {
+  abrirEscanerCamara({
+    continuo: false,
+    titulo: 'Escanear producto para el estante',
+    onDetect: async (codigo) => {
+      document.getElementById('asignar-codigo').value = codigo
+      await buscarProductoAsignar(codigo)
+      document.getElementById('asignar-capacidad').focus()
+    },
+  })
 })
 
 document.getElementById('form-asignar').addEventListener('submit', async (evento) => {

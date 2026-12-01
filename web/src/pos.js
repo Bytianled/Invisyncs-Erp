@@ -5,6 +5,7 @@ import { obtenerClienteGenerico, buscarClientes, crearCliente } from './api/clie
 import { crearFactura } from './api/facturas'
 import { registrarCobro } from './api/pagos'
 import { formatearMoneda } from './moneda'
+import { abrirEscanerCamara, configurarReceptorCelular } from './lib/barcode-scanner'
 
 const usuario = await requireSession()
 
@@ -87,24 +88,50 @@ function recalcularTotales() {
 document.getElementById('impuesto').addEventListener('input', recalcularTotales)
 
 // --- Escaneo de productos ---
-document.getElementById('form-scan').addEventListener('submit', async (evento) => {
-  evento.preventDefault()
-  const input = document.getElementById('codigo-scan')
+async function procesarCodigoPos(codigoCrudo) {
   const errorEl = document.getElementById('error-scan')
   errorEl.hidden = true
 
-  const codigo = input.value.trim()
-  if (!codigo) return
+  const codigo = String(codigoCrudo || '').trim()
+  if (!codigo) return null
 
   const producto = await buscarProductoPorCodigo(codigo)
   if (!producto) {
-    errorEl.textContent = `No se encontró ningún producto con el código "${codigo}".`
+    const msg = `No se encontró ningún producto con el código "${codigo}".`
+    errorEl.textContent = msg
     errorEl.hidden = false
-  } else {
-    agregarAlCarrito(producto)
+    return { aviso: true, mensaje: `⚠️ ${msg}` }
   }
+
+  agregarAlCarrito(producto)
+  const linea = carrito.find((l) => l.producto_id === producto.id)
+  return { mensaje: `✅ ${producto.nombre} (×${linea?.cantidad ?? 1})` }
+}
+
+document.getElementById('form-scan').addEventListener('submit', async (evento) => {
+  evento.preventDefault()
+  const input = document.getElementById('codigo-scan')
+  const codigo = input.value.trim()
+  if (!codigo) return
+
+  await procesarCodigoPos(codigo)
   input.value = ''
   input.focus() // listo para el siguiente escaneo, sin que el cajero tenga que hacer clic
+})
+
+document.getElementById('btn-escanear-camara').addEventListener('click', () => {
+  abrirEscanerCamara({
+    continuo: true,
+    titulo: 'Escanear productos para la venta',
+    onDetect: (codigo) => procesarCodigoPos(codigo),
+  })
+})
+
+configurarReceptorCelular({
+  modulo: 'pos',
+  botonAbrirEl: document.getElementById('btn-vincular-celular'),
+  bannerEl: document.getElementById('banner-lector-remoto'),
+  onRemoteScan: (codigo) => procesarCodigoPos(codigo),
 })
 
 // --- Cambiar cliente ---

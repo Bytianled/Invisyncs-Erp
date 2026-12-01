@@ -33,7 +33,10 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event, url) => { if (new URL(url).origin !== origin.origin) event.preventDefault() })
   win.webContents.on('will-redirect', (event, url) => { if (new URL(url).origin !== origin.origin) event.preventDefault() })
-  win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  win.webContents.session.setPermissionRequestHandler((contents, permission, callback) => {
+    const esOrigenLocal = Boolean(contents?.getURL() && new URL(contents.getURL()).origin === origin.origin)
+    callback(esOrigenLocal && permission === 'media')
+  })
   win.once('ready-to-show', () => { if (!smokeTest) win.show() })
   win.on('closed', () => { mainWindow = null })
   win.loadURL(new URL('/index.html', origin).href)

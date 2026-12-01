@@ -8,7 +8,10 @@ import { supabase } from './lib/supabase'
 export async function requireSession() {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) {
-    window.location.href = '/index.html'
+    const destino = window.location.pathname + window.location.search
+    window.location.href = destino && destino !== '/index.html'
+      ? `/index.html?next=${encodeURIComponent(destino)}`
+      : '/index.html'
     // La página ya está navegando hacia el login; devolvemos una
     // promesa que nunca se resuelve para que el resto del script
     // (que asume que sí hay usuario) simplemente no siga corriendo.

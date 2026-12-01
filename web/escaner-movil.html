@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Lector Móvil — MR. MARKET</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/scanner.css" />
+</head>
+<body style="background:#0f172a; margin:0">
+  <main class="mobile-scanner-shell">
+    <header class="mobile-scanner-header">
+      <div>
+        <strong style="font-size:1rem; letter-spacing:0.02em">MR. MARKET · Lector Móvil</strong>
+        <div id="estado-conexion" style="font-size:12px; color:#94a3b8; margin-top:2px">Conectando…</div>
+      </div>
+      <a href="/recepcion-mercancia.html" style="color:#ffdc23; font-size:12px; text-decoration:none; font-weight:600">Ir a Recepción →</a>
+    </header>
+
+    <section class="mobile-scanner-card">
+      <form id="form-sala" style="display:flex; gap:0.5rem; align-items:flex-end">
+        <label style="flex:1">
+          Código de sala (mostrado en la PC)
+          <input type="text" id="input-sala" maxlength="8" placeholder="Ej. K7M4" autocomplete="off" style="text-transform:uppercase; font-family:monospace; letter-spacing:0.15rem" required />
+        </label>
+        <button type="submit" style="background:#ffdc23; color:#1e293b; font-weight:700">Conectar</button>
+      </form>
+    </section>
+
+    <section class="mobile-scanner-card">
+      <div class="scanner-viewport-wrap">
+        <div id="movil-reader-viewport" class="scanner-viewport"></div>
+        <div class="scanner-laser" id="movil-laser" hidden></div>
+      </div>
+      <div id="movil-reader-file-temp" hidden></div>
+
+      <div class="scanner-controles">
+        <select id="movil-select-camara" aria-label="Seleccionar cámara" hidden></select>
+        <button type="button" id="movil-btn-linterna" hidden style="background:#334155; color:#f8fafc">🔦 Linterna</button>
+        <label class="scanner-foto-label" style="background:#334155; color:#f8fafc !important">
+          🖼️ Foto
+          <input type="file" id="movil-input-foto" accept="image/*" capture="environment" hidden />
+        </label>
+      </div>
+
+      <div class="scanner-feedback" id="movil-feedback" role="status" hidden></div>
+      <p class="error" id="movil-error" role="alert" style="color:#fca5a5" hidden></p>
+
+      <form id="form-manual" style="display:flex; gap:0.5rem; margin-top:0.85rem">
+        <input type="text" id="input-codigo-manual" placeholder="O escribe el código manual…" autocomplete="off" style="flex:1" />
+        <button type="submit" style="background:#334155; color:#f8fafc">Enviar</button>
+      </form>
+    </section>
+
+    <section class="mobile-scanner-card">
+      <strong style="font-size:12px; color:#94a3b8; text-transform:uppercase">Últimos envíos a la PC</strong>
+      <ul class="mobile-scanner-log" id="lista-envios">
+        <li style="color:#64748b">Aún no se han escaneado productos.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module" src="/src/escaner-movil.js"></script>
+</body>
+</html>

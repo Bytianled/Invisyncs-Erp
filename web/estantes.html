@@ -86,7 +86,10 @@
       <h3>Asignar producto al estante</h3>
       <form id="form-asignar" class="form-grid">
         <label class="full">Código de producto
-          <input type="text" id="asignar-codigo" placeholder="Escanea o escribe el código" required />
+          <div class="scan-input-row">
+            <input type="text" id="asignar-codigo" placeholder="Escanea, usa la cámara o escribe el código" required />
+            <button type="button" class="secundario btn-scan-camara" id="btn-escanear-asignar">📷 Cámara</button>
+          </div>
         </label>
         <div class="full" id="asignar-resultado" style="font-size: 0.9rem; color: #555"></div>
         <label>Capacidad máxima<input type="number" id="asignar-capacidad" min="1" required /></label>

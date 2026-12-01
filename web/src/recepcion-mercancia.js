@@ -4,6 +4,7 @@ import { buscarProductoPorCodigo, crearProducto, recibirStock } from './api/prod
 import { listarCategorias, crearCategoria } from './api/categorias'
 import { listarRecepciones } from './api/movimientos'
 import { formatearMoneda } from './moneda'
+import { abrirEscanerCamara, configurarReceptorCelular } from './lib/barcode-scanner'
 
 const usuario = await requireSession()
 
@@ -77,22 +78,55 @@ function agregarARecepcion(producto) {
   renderTabla()
 }
 
-document.getElementById('form-scan').addEventListener('submit', async (evento) => {
-  evento.preventDefault()
+async function procesarCodigoRecepcion(codigoCrudo) {
   const errorEl = document.getElementById('error-scan')
   errorEl.hidden = true
 
-  const codigo = inputCodigoEl.value.trim()
-  if (!codigo) return
+  const codigo = String(codigoCrudo || '').trim()
+  if (!codigo) return null
 
   const producto = await buscarProductoPorCodigo(codigo)
   if (!producto) {
     abrirModalProductoNuevo(codigo)
-  } else {
-    agregarARecepcion(producto)
+    return {
+      cerrar: true,
+      aviso: true,
+      mensaje: `🆕 Código nuevo (${codigo}) — completa sus datos en pantalla`,
+    }
   }
+
+  agregarARecepcion(producto)
+  const linea = recepcion.find((l) => l.producto_id === producto.id)
+  return {
+    cerrar: false,
+    mensaje: `✅ ${producto.nombre} (cant: ${linea?.cantidad ?? 1})`,
+  }
+}
+
+document.getElementById('form-scan').addEventListener('submit', async (evento) => {
+  evento.preventDefault()
+  const codigo = inputCodigoEl.value.trim()
+  if (!codigo) return
+
+  await procesarCodigoRecepcion(codigo)
   inputCodigoEl.value = ''
   inputCodigoEl.focus() // listo para el siguiente escaneo sin que el usuario tenga que hacer clic
+})
+
+document.getElementById('btn-escanear-camara').addEventListener('click', () => {
+  abrirEscanerCamara({
+    continuo: true,
+    titulo: 'Escanear productos a recibir',
+    subtitulo: 'Enfoca cada código de barras. Si es un producto nuevo, se abrirá su ficha automáticamente.',
+    onDetect: (codigo) => procesarCodigoRecepcion(codigo),
+  })
+})
+
+configurarReceptorCelular({
+  modulo: 'recepcion',
+  botonAbrirEl: document.getElementById('btn-vincular-celular'),
+  bannerEl: document.getElementById('banner-lector-remoto'),
+  onRemoteScan: (codigo) => procesarCodigoRecepcion(codigo),
 })
 
 // --- Modal: el código escaneado todavía no existe en el catálogo ---

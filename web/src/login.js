@@ -6,6 +6,8 @@ const pin = document.getElementById('password')
 const role = document.getElementById('role-select')
 const enter = document.querySelector('[data-key="ENTER"]')
 const error = document.getElementById('error')
+const rawNext = new URLSearchParams(window.location.search).get('next') || ''
+const destinoPostLogin = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard.html'
 let busy = false
 function update() {
   pin.value = pin.value.replace(/[^0-9]/g, '').slice(0, 4)
@@ -27,7 +29,7 @@ form.addEventListener('submit', async event => {
   update()
   try {
     await signInWithPin(selectedRole, value)
-    window.location.assign('/dashboard.html')
+    window.location.assign(destinoPostLogin)
   } catch (failure) {
     error.textContent = failure.message
     error.hidden = false
@@ -44,5 +46,5 @@ form.addEventListener('submit', async event => {
 update()
 import('./lib/supabase').then(async ({ supabase }) => {
   const { data: { user }, error } = await supabase.auth.getUser()
-  if (user && !error) window.location.replace('/dashboard.html')
+  if (user && !error) window.location.replace(destinoPostLogin)
 }).catch(() => {})

@@ -4,6 +4,7 @@ import { listarCategorias, crearCategoria, actualizarCategoria } from './api/cat
 import { listarProductos, crearProducto, actualizarProducto, cambiarEstadoProducto } from './api/productos'
 import { listarEstantesConProducto } from './api/estantes'
 import { formatearMoneda } from './moneda'
+import { abrirEscanerCamara } from './lib/barcode-scanner'
 
 const usuario = await requireSession()
 
@@ -203,6 +204,16 @@ document.getElementById('btn-nuevo-producto').addEventListener('click', () => {
 function cerrarModalCrearProducto() { modalCrearProductoEl.hidden = true }
 document.getElementById('btn-cerrar-modal-crear-producto').addEventListener('click', cerrarModalCrearProducto)
 modalCrearProductoEl.addEventListener('click', (evento) => { if (evento.target === modalCrearProductoEl) cerrarModalCrearProducto() })
+document.getElementById('btn-escanear-crear').addEventListener('click', () => {
+  abrirEscanerCamara({
+    continuo: false,
+    titulo: 'Escanear código del nuevo producto',
+    onDetect: (codigo) => {
+      document.getElementById('crear-codigo').value = codigo
+      document.getElementById('crear-nombre').focus()
+    },
+  })
+})
 
 document.getElementById('form-crear-producto').addEventListener('submit', async (evento) => {
   evento.preventDefault()
@@ -252,6 +263,15 @@ function cerrarModalEditarProducto() { modalEditarProductoEl.hidden = true }
 document.getElementById('btn-cerrar-modal-editar-producto').addEventListener('click', cerrarModalEditarProducto)
 document.getElementById('btn-cancelar-editar-producto').addEventListener('click', cerrarModalEditarProducto)
 modalEditarProductoEl.addEventListener('click', (evento) => { if (evento.target === modalEditarProductoEl) cerrarModalEditarProducto() })
+document.getElementById('btn-escanear-editar').addEventListener('click', () => {
+  abrirEscanerCamara({
+    continuo: false,
+    titulo: 'Escanear nuevo código de barras',
+    onDetect: (codigo) => {
+      document.getElementById('editar-codigo').value = codigo
+    },
+  })
+})
 
 document.getElementById('form-editar-producto').addEventListener('submit', async (evento) => {
   evento.preventDefault()

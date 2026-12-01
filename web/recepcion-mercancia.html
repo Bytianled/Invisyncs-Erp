@@ -30,8 +30,15 @@
 
         <form id="form-scan" class="form-grid">
           <label class="full">Código de barras
-            <input type="text" id="codigo-scan" placeholder="Escanea o escribe el código" autocomplete="off" autofocus />
+            <div class="scan-input-row">
+              <input type="text" id="codigo-scan" placeholder="Escanea, usa la cámara o escribe el código" autocomplete="off" autofocus />
+              <div class="scan-actions-inline">
+                <button type="button" class="btn-scan-camara" id="btn-escanear-camara">📷 Escanear con cámara</button>
+                <button type="button" class="secundario btn-scan-remoto" id="btn-vincular-celular">📱 Usar celular como lector</button>
+              </div>
+            </div>
           </label>
+          <div class="full scan-remote-banner" id="banner-lector-remoto" hidden></div>
         </form>
         <p class="error" id="error-scan" hidden></p>
 

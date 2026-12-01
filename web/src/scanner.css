@@ -1,0 +1,259 @@
+/* Componente compartido de escáner de códigos de barras por cámara y enlace móvil */
+
+.scan-input-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.scan-input-row input[type="text"] {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.scan-actions-inline {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-scan-camara,
+.btn-scan-remoto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.scan-remote-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background: #eef6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a5f;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.scan-remote-banner[hidden] {
+  display: none;
+}
+
+.scan-remote-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  margin-right: 0.4rem;
+}
+
+.scan-remote-dot.conectado {
+  background: #16a34a;
+}
+
+/* Modal de cámara */
+.scanner-modal-box {
+  width: min(94vw, 500px);
+}
+
+.scanner-subtitulo {
+  margin: -0.35rem 0 0.85rem;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.scanner-viewport-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.scanner-viewport {
+  width: 100%;
+  min-height: 250px;
+}
+
+/* Ajuste del video inyectado por html5-qrcode */
+.scanner-viewport video {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+  object-fit: cover;
+}
+
+.scanner-laser {
+  pointer-events: none;
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 2px;
+  background: rgba(255, 220, 35, 0.9);
+  box-shadow: 0 0 10px rgba(255, 220, 35, 0.95);
+  animation: scanner-laser-move 2s ease-in-out infinite;
+  z-index: 5;
+}
+
+@keyframes scanner-laser-move {
+  0%, 100% { transform: translateY(-34px); opacity: 0.55; }
+  50% { transform: translateY(34px); opacity: 1; }
+}
+
+.scanner-controles {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.scanner-controles select {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.scanner-feedback {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.scanner-feedback.aviso {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.scanner-feedback[hidden] {
+  display: none;
+}
+
+.scanner-foto-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e9edf4;
+  color: #4a5770 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  flex-direction: row !important;
+}
+
+.scanner-foto-label:hover {
+  background: #dce3ee;
+}
+
+/* Modal de emparejamiento Celular -> PC */
+.remoto-codigo-caja {
+  text-align: center;
+  padding: 1rem;
+  margin: 0.85rem 0;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px dashed #94a3b8;
+}
+
+.remoto-codigo-valor {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.3rem;
+  color: #1e293b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.remoto-link-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.remoto-link-row input {
+  flex: 1 1 220px;
+  font-size: 11px;
+}
+
+/* Vista dedicada de pistola lectora en el celular */
+.mobile-scanner-shell {
+  min-height: 100svh;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.mobile-scanner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobile-scanner-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 1rem;
+}
+
+.mobile-scanner-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.mobile-scanner-card input,
+.mobile-scanner-card select {
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.mobile-scanner-log {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+.mobile-scanner-log li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

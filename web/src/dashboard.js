@@ -158,13 +158,86 @@ const chartVentas = new Chart(document.getElementById('grafico-ventas'), {
   },
 })
 
+let nombresTopCompletos = []
+
+function abreviarProductoRanking(nombre, posicion) {
+  const limpio = String(nombre || '').trim()
+  const max = 23
+  const corto = limpio.length > max ? limpio.slice(0, max - 1).trimEnd() + '…' : limpio
+  return `${posicion}. ${corto}`
+}
+
+const pluginValoresBarraDerecha = {
+  id: 'valoresBarraDerecha',
+  afterDatasetsDraw(chart) {
+    const meta = chart.getDatasetMeta(0)
+    const datos = chart.data.datasets[0]?.data ?? []
+    if (!meta?.data?.length) return
+    const { ctx } = chart
+    ctx.save()
+    ctx.font = "600 10.5px Inter, 'Segoe UI', sans-serif"
+    ctx.fillStyle = '#30394b'
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'left'
+    meta.data.forEach((barra, i) => {
+      const valor = datos[i]
+      if (valor == null) return
+      ctx.fillText(`${valor} u.`, barra.x + 7, barra.y)
+    })
+    ctx.restore()
+  },
+}
+
+const COLORES_RANKING = ['#e5be22', '#edd059', '#5c6f89', '#7b8da6', '#9aa8bc']
+
 const chartTop = new Chart(document.getElementById('grafico-top'), {
   type: 'bar',
-  data: { labels: [], datasets: [{ label: 'Unidades vendidas', data: [], backgroundColor: '#7e91ac', borderRadius: 6, maxBarThickness: 22 }] },
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'Unidades vendidas',
+      data: [],
+      backgroundColor: COLORES_RANKING,
+      borderRadius: 7,
+      borderSkipped: false,
+      barThickness: 18,
+    }],
+  },
+  plugins: [pluginValoresBarraDerecha],
   options: {
+    indexAxis: 'y',
     maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    layout: { padding: { right: 44, left: 2, top: 4, bottom: 2 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => {
+            const idx = items[0]?.dataIndex ?? 0
+            return nombresTopCompletos[idx] || items[0]?.label || ''
+          },
+          label: (ctx) => `${ctx.parsed.x} unidades vendidas`,
+        },
+      },
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        grid: { color: 'rgba(40, 49, 64, 0.06)' },
+        border: { display: false },
+        ticks: { precision: 0, color: '#8a92a0', maxTicksLimit: 5 },
+      },
+      y: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: {
+          color: '#2c3545',
+          font: { size: 11, weight: '600' },
+          crossAlign: 'far',
+          padding: 6,
+        },
+      },
+    },
   },
 })
 
@@ -191,7 +264,8 @@ async function actualizarGraficoVentas() {
 async function actualizarGraficoTop() {
   try {
     const top = await topProductos(periodoTop, 5)
-    chartTop.data.labels = top.map((t) => t.nombre)
+    nombresTopCompletos = top.map((t) => t.nombre)
+    chartTop.data.labels = top.map((t, idx) => abreviarProductoRanking(t.nombre, idx + 1))
     chartTop.data.datasets[0].data = top.map((t) => t.cantidad)
     chartTop.update()
     mostrarAvisoGrafico('vacio-top', top.length === 0 ? 'Aún no hay productos vendidos en este período.' : null)
