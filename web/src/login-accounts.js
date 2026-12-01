@@ -38,7 +38,7 @@ document.addEventListener('pointerdown', event => {
   if (!dropdown.contains(event.target)) dropdown.open = false
 })
 dropdown.addEventListener('focusout', event => {
-  if (!dropdown.contains(event.relatedTarget)) dropdown.open = false
+  if (event.relatedTarget && !dropdown.contains(event.relatedTarget)) dropdown.open = false
 })
 dropdown.addEventListener('keydown', event => {
   if (event.key === 'Escape') { dropdown.open = false; trigger.focus(); event.preventDefault(); return }
